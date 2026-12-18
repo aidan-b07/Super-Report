@@ -14,9 +14,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-// Ban or mute
+// Ban, warn or mute
 public class PunishmentTypeInventory {
     public static final int BAN = 11;
+    public static final int WARN = 13;
     public static final int MUTE = 15;
 
     public Inventory create(InventoryHolder holder, PunishmentDraft data) {
@@ -38,6 +39,12 @@ public class PunishmentTypeInventory {
                 "&7They're kicked straight away if online.",
                 "",
                 "&e» Click to ban")));
+        inventory.setItem(WARN, MenuItems.item(XMaterial.PAPER, "&e&lWarn", selected(chosen == PunishmentType.WARN,
+                "&7Give " + reported + " a warning",
+                "&7for breaking a rule.",
+                "&7They can still play and chat.",
+                "",
+                "&e» Click to warn")));
         inventory.setItem(MUTE, MenuItems.item(XMaterial.WRITABLE_BOOK, "&6&lMute", selected(chosen == PunishmentType.MUTE,
                 "&7Stop " + reported + " from chatting",
                 "&7for a set time or forever.",
@@ -45,7 +52,7 @@ public class PunishmentTypeInventory {
                 "",
                 "&e» Click to mute")));
 
-        NavBar.add(inventory, data.getReport() != null ? "the report" : null, "Continue", chosen != null, "&7Pick a reason for the " + (chosen == PunishmentType.MUTE ? "mute" : "ban") + ".");
+        NavBar.add(inventory, data.getReport() != null ? "the report" : null, "Continue", chosen != null, "&7Pick a reason for the " + (chosen == null ? "punishment" : chosen.key()) + ".");
         MenuItems.fill(inventory, XMaterial.BLACK_STAINED_GLASS_PANE);
         return inventory;
     }

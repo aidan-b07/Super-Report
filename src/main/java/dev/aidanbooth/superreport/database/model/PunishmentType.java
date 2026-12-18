@@ -4,7 +4,8 @@ package dev.aidanbooth.superreport.database.model;
 public enum PunishmentType {
     // Bypass permissions keep the names 1.x declared in plugin.yml, so existing permission setups still work
     BAN("ban", "superreport.banbypass"),
-    MUTE("mute", "superreport.mutebypass");
+    MUTE("mute", "superreport.mutebypass"),
+    WARN("warn", "superreport.warnbypass");
 
     private final String key;
     private final String bypassPermission;

@@ -5,6 +5,7 @@ import dev.aidanbooth.superreport.pipeline.Pipeline;
 import dev.aidanbooth.superreport.pipeline.PipelineStep;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.*;
+import dev.aidanbooth.superreport.pipeline.warnPipeline.SelectWarnReasonStep;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -18,6 +19,7 @@ public class PunishmentPipeline extends Pipeline<PunishmentDraft> {
                 new PunishTypeStep(),
                 new ReasonStep(),
                 new DurationStep(),
-                new DismissReportStep());
+                new DismissReportStep(),
+                new SelectWarnReasonStep());
     }
 }

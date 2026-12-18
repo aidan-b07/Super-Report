@@ -6,6 +6,7 @@ import dev.aidanbooth.superreport.database.model.Punishment;
 import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.database.model.Report;
 import dev.aidanbooth.superreport.pipeline.Pipeline;
+import dev.aidanbooth.superreport.pipeline.warnPipeline.SelectWarnReasonStep;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.DurationStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.PunishTypeStep;
@@ -32,9 +33,9 @@ public class PunishmentService {
     private String permanentMuteMessage;
     private String temporaryMuteMessage;
 
-    // /punish picks ban or mute first. /ban and /mute already know, so they start at the reason
+    // /punish picks ban, warn or mute first. /ban and /mute already know, so they start at the reason
     private final Pipeline<PunishmentDraft> punishPipeline = new Pipeline<>(this::punishFromMenu,
-            new PunishTypeStep(), new ReasonStep(), new DurationStep());
+            new PunishTypeStep(), new ReasonStep(), new DurationStep(), new SelectWarnReasonStep());
     private final Pipeline<PunishmentDraft> typedPunishPipeline = new Pipeline<>(this::punishFromMenu,
             new ReasonStep(), new DurationStep());
 
