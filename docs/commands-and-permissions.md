@@ -57,6 +57,7 @@ The database connection isn't changed by a reload. If the `MySQL` settings chang
 | `superreport.updates` | Op | Be told when a new version of Super-Report is out |
 | `superreport.banbypass` | Nobody | Can't be banned |
 | `superreport.mutebypass` | Nobody | Can't be muted |
+| `superreport.warnbypass` | Nobody | Can't be warned |
 
 ### Bypass permissions
 - Staff trying to ban or mute someone with a bypass permission are told it can't be done. If it came from a report, the report stays open.

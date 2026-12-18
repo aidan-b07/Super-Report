@@ -103,6 +103,7 @@ It works out of the box with a local SQLite database. To share data between serv
 | `superreport.updates` | Op | Get told when a new version of Super-Report is out |
 | `superreport.banbypass` | Nobody | Can't be banned |
 | `superreport.mutebypass` | Nobody | Can't be muted |
+| `superreport.warnbypass` | Nobody | Can't be warned |
 
 ## Configuration
 
