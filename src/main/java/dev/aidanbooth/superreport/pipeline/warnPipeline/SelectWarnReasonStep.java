@@ -5,6 +5,7 @@ import dev.aidanbooth.superreport.pipeline.PipelineStep;
 import dev.aidanbooth.superreport.pipeline.PipelineStepResult;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
 import dev.aidanbooth.superreport.pipeline.warnPipeline.inventories.WarnInventory;
+import dev.aidanbooth.superreport.utils.GetDuration;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -33,6 +34,7 @@ public class SelectWarnReasonStep implements PipelineStep<PunishmentDraft> {
         String reason = plugin.getWarnMenuConfig().config().getString("WarnMenu.Items.Slot." + event.getSlot() + ".Reason");
         if (reason == null || reason.trim().isEmpty()) reason = ChatColor.stripColor(item.getItemMeta().getDisplayName());
         data.setReason(reason);
+        data.setDuration(GetDuration.PERMANENT);
         return PipelineStepResult.COMPLETE;
     }
 }

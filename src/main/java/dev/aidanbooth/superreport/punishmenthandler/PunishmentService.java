@@ -68,7 +68,8 @@ public class PunishmentService {
         String name = draft.getReportedName();
         PunishmentType type = draft.getPunishmentType();
         try {
-            if (findActive(type, draft.getReported()).isPresent()) {
+            // Warns can be given more than once
+            if (type != PunishmentType.WARN && findActive(type, draft.getReported()).isPresent()) {
                 if (staff != null) staff.sendMessage(message("PunishCommand.AlreadyPunished", name, type, null));
                 return;
             }
