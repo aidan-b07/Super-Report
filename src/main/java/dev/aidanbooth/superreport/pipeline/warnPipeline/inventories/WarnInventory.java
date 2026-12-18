@@ -15,7 +15,7 @@ public class WarnInventory {
     private Main plugin = Main.getPlugin(Main.class);
 
     public Inventory create(InventoryHolder holder, String name) {
-        FileConfiguration config = plugin.getReportMenuConfig().config();
+        FileConfiguration config = plugin.getWarnMenuConfig().config();
         UnaryOperator<String> placeholders = text -> text.replace("{player}", name);
 
         String title = MenuItems.title(config.getString("WarnMenu.Title", "&eWarn » {player}"), placeholders);
