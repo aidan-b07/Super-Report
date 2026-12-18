@@ -5,10 +5,7 @@ import dev.aidanbooth.superreport.commands.SuperReportCommand;
 import dev.aidanbooth.superreport.commands.redeem.UnbanCommand;
 import dev.aidanbooth.superreport.commands.redeem.UnmuteCommand;
 import dev.aidanbooth.superreport.commands.reports.ReportsCommand;
-import dev.aidanbooth.superreport.configs.BanReasonsConfig;
-import dev.aidanbooth.superreport.configs.MessagesConfig;
-import dev.aidanbooth.superreport.configs.MuteReasonsConfig;
-import dev.aidanbooth.superreport.configs.ReportMenuConfig;
+import dev.aidanbooth.superreport.configs.*;
 import dev.aidanbooth.superreport.discord.DiscordBot;
 import dev.aidanbooth.superreport.pipeline.PipelineManager;
 import dev.aidanbooth.superreport.punishmenthandler.*;
@@ -33,6 +30,7 @@ public class Main extends JavaPlugin {
     private MessagesConfig mc;
     private MuteReasonsConfig mrc;
     private ReportMenuConfig rmc;
+    private WarnMenuConfig warnMenuConfig;
     private BanRunnable br;
 
     private Database database;
@@ -118,6 +116,7 @@ public class Main extends JavaPlugin {
     public BanReasonsConfig getBanReasonConfig() { return brc; }
     public MuteReasonsConfig getMuteReasonConfig() { return mrc; }
 
+    public WarnMenuConfig getWarnMenuConfig() { return warnMenuConfig; }
 
     // Methods
     private void sendStartupMessage() {
@@ -137,6 +136,7 @@ public class Main extends JavaPlugin {
         mc = new MessagesConfig();
         mrc = new MuteReasonsConfig();
         rmc = new ReportMenuConfig();
+        warnMenuConfig = new WarnMenuConfig();
     }
 
     public enum ReloadResult { RELOADED, RESTART_FOR_DATABASE, FAILED }
