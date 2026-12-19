@@ -14,8 +14,8 @@ Put `{prefix}` anywhere in a chat message to insert this. Changing `Prefix` upda
 
 ## Placeholders
 Each message can use the placeholders listed next to it. In the messages below:
-- `{action}` is `banned` or `muted`
-- `{duration}` is e.g. `for 3 days` or `permanently`
+- `{action}` is `banned`, `muted` or `warned`
+- `{duration}` is e.g. `for 3 days` or `permanently`. It's left out for warns
 - `{time}` is the time left, e.g. `2 days, 4 hours, 30 minutes`
 
 ## General
@@ -79,7 +79,7 @@ Sent to the staff member who closed the report.
 | `UnmuteCommand.PlayerNotMuted` | `{player}` | The player isn't muted |
 | `UnmuteCommand.Fail` | `{player}` | The mute couldn't be lifted |
 
-## Ban screen and mute notice
+## Ban screen, mute notice and warn message
 These are lists: each entry is one line.
 
 | Key | Placeholders | Shown |
@@ -88,7 +88,8 @@ These are lists: each entry is one line.
 | `PermanentBanMessage` | `{banner}`, `{reason}` | On the kick screen of a permanently banned player |
 | `TemporaryMuteMessage` | `{muter}`, `{reason}`, `{time}` | To a temporarily muted player who tries to chat |
 | `PermanentMuteMessage` | `{muter}`, `{reason}` | To a permanently muted player who tries to chat |
+| `WarnMessage` | `{warner}`, `{reason}` | To a player when they're warned, if they're online on that server |
 
-`{banner}` and `{muter}` show `Console` for punishments given from the console.
+`{banner}`, `{muter}` and `{warner}` show `Console` for punishments given from the console.
 
 To tell players where to appeal, add a line with your server's Discord or website to any of these.

@@ -5,9 +5,7 @@ import dev.aidanbooth.superreport.database.PlayerRepository;
 import dev.aidanbooth.superreport.database.ReportRepository;
 import dev.aidanbooth.superreport.database.model.PlayerData;
 import dev.aidanbooth.superreport.database.model.Punishment;
-import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.database.model.ReportStatus;
-import dev.aidanbooth.superreport.utils.GetDuration;
 import dev.aidanbooth.superreport.utils.PlayerUtils;
 import dev.aidanbooth.superreport.database.model.Report;
 import dev.aidanbooth.superreport.pipeline.Pipeline;
@@ -107,11 +105,9 @@ public class ReportService {
         if (resolver == null) return;
 
         if (punish) {
-            int duration = draft.getDuration();
-            resolver.sendMessage(plugin.getMessageConfig().get("Punishment.Applied")
+            resolver.sendMessage(PunishmentService.fillDuration(plugin.getMessageConfig().get("Punishment.Applied"), draft)
                     .replace("{player}", reported)
-                    .replace("{action}", draft.getPunishmentType() == PunishmentType.BAN ? "banned" : "muted")
-                    .replace("{duration}", duration == GetDuration.PERMANENT ? "permanently" : "for " + GetDuration.format(duration))
+                    .replace("{action}", draft.getPunishmentType().pastTense())
                     .replace("{reason}", draft.getReason()));
         } else {
             resolver.sendMessage(plugin.getMessageConfig().get("Report.Dismissed").replace("{player}", reported));
@@ -132,7 +128,7 @@ public class ReportService {
         String path = result == PunishmentService.PunishResult.BYPASSED ? "Punishment.Bypassed" : "Punishment.Error";
         return plugin.getMessageConfig().get(path)
                 .replace("{player}", PlayerUtils.GetUsername(draft.getReported()))
-                .replace("{action}", draft.getPunishmentType() == PunishmentType.BAN ? "banned" : "muted");
+                .replace("{action}", draft.getPunishmentType().pastTense());
     }
 
     // Tells a staff member how many reports are waiting. The count is read off the main thread

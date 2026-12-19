@@ -57,7 +57,7 @@ public class MessagesConfig extends ConfigFile {
         config().set("UnmuteCommand.PlayerNotMuted", "{prefix}&c- &6{player} &cisn't muted!");
         config().set("UnmuteCommand.Fail", "{prefix}&c- Couldn't unmute &6{player}&c! Check the console for errors.");
 
-        // Sent to the staff member who resolved a report. {action} is banned or muted, {duration} is "for 3 days" or "permanently"
+        // Sent to the staff member who resolved a report. {action} is banned, muted or warned, {duration} is "for 3 days" or "permanently" and is left out for warns
         config().set("Punishment.Applied", "{prefix}&a- &6{player} &ahas been {action} {duration} for &6{reason}&a! The report has been resolved.");
         config().set("Report.Dismissed", "{prefix}&a- The report against &6{player} &ahas been dismissed!");
         config().set("Report.AlreadyClosed", "{prefix}&c- The report against &6{player} &cwas already closed by someone else!");
@@ -65,7 +65,7 @@ public class MessagesConfig extends ConfigFile {
         config().set("Punishment.Bypassed", "{prefix}&c- &6{player} &ccan't be {action}, they have the bypass permission! The report is still open.");
         config().set("Punishment.Error", "{prefix}&c- The punishment couldn't be saved, so the report is still open! Check the console for errors.");
 
-        // /punish, /ban and /mute. {action} is banned or muted, {duration} is "for 3 days" or "permanently"
+        // /punish, /ban and /mute. {action} is banned, muted or warned, {duration} is "for 3 days" or "permanently" and is left out for warns
         config().set("PunishCommand.Usage", "{prefix}&e- Usage: &6/punish <player>&e, &6/ban <player> &eor &6/mute <player>");
         config().set("PunishCommand.Self", "{prefix}&c- You can't punish yourself!");
         config().set("PunishCommand.Applied", "{prefix}&a- &6{player} &ahas been {action} {duration} for &6{reason}&a!");
@@ -91,6 +91,11 @@ public class MessagesConfig extends ConfigFile {
         config().set("PermanentMuteMessage", Arrays.asList(
                 "&1&l[&9&lSuper-Report&1&l] &c- You have been muted by &6{muter}&c for",
                 "&6{reason} &cThis mute is &6permanent"));
+
+        // Sent to a player when they're warned: {warner}, {reason}
+        config().set("WarnMessage", Arrays.asList(
+                "&1&l[&9&lSuper-Report&1&l] &c- You have been warned by &6{warner}&c for",
+                "&6{reason}"));
     }
 
     @Override

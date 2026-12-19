@@ -32,6 +32,7 @@ public class PunishmentService {
     private String temporaryBanMessage;
     private String permanentMuteMessage;
     private String temporaryMuteMessage;
+    private String warnMessage;
 
     // /punish picks ban, warn or mute first. /ban and /mute already know, so they start at the reason
     private final Pipeline<PunishmentDraft> punishPipeline = new Pipeline<>(this::punishFromMenu,
@@ -81,9 +82,7 @@ public class PunishmentService {
         if (staff == null) return;
         switch (result) {
             case APPLIED:
-                int duration = draft.getDuration();
-                staff.sendMessage(message("PunishCommand.Applied", name, type, draft.getReason())
-                        .replace("{duration}", duration == GetDuration.PERMANENT ? "permanently" : "for " + GetDuration.format(duration)));
+                staff.sendMessage(fillDuration(message("PunishCommand.Applied", name, type, draft.getReason()), draft));
                 break;
             case BYPASSED:
                 staff.sendMessage(message("PunishCommand.Bypassed", name, type, null));
@@ -97,15 +96,26 @@ public class PunishmentService {
     private String message(String path, String player, PunishmentType type, String reason) {
         return plugin.getMessageConfig().get(path)
                 .replace("{player}", player)
-                .replace("{action}", type == PunishmentType.BAN ? "banned" : "muted")
+                .replace("{action}", type.pastTense())
                 .replace("{reason}", reason == null ? "" : reason);
     }
-    // The ban screen and mute notice are built once, so /superreport reload calls this again
+
+    // Fills in {duration}. Warns don't have one, so it's taken out along with the space before it
+    static String fillDuration(String message, PunishmentDraft draft) {
+        if (draft.getPunishmentType() == PunishmentType.WARN) {
+            return message.replace(" {duration}", "").replace("{duration}", "");
+        }
+        int duration = draft.getDuration();
+        return message.replace("{duration}", duration == GetDuration.PERMANENT ? "permanently" : "for " + GetDuration.format(duration));
+    }
+
+    // The ban screen, mute notice and warn message are built once, so /superreport reload calls this again
     public void loadMessages() {
         this.permanentBanMessage = plugin.getMessageConfig().lines("PermanentBanMessage");
         this.temporaryBanMessage = plugin.getMessageConfig().lines("TemporaryBanMessage");
         this.permanentMuteMessage = plugin.getMessageConfig().lines("PermanentMuteMessage");
         this.temporaryMuteMessage = plugin.getMessageConfig().lines("TemporaryMuteMessage");
+        this.warnMessage = plugin.getMessageConfig().lines("WarnMessage");
     }
 
     public enum PunishResult { APPLIED, BYPASSED, ERROR }
@@ -120,6 +130,7 @@ public class PunishmentService {
         }
         plugin.getDiscordBot().sendPunishmentEmbed(punishment);
         if (punishment.type() == PunishmentType.BAN) executeKick(punishment);
+        if (punishment.type() == PunishmentType.WARN) sendWarnMessage(punishment);
         return PunishResult.APPLIED;
     }
 
@@ -193,6 +204,12 @@ public class PunishmentService {
         e.getPlayer().sendMessage(getMuteMessage(punishment));
     }
 
+    // Only reaches players on this server
+    private void sendWarnMessage(Punishment warn) {
+        Player player = Bukkit.getPlayer(warn.player());
+        if (player != null) player.sendMessage(getWarnMessage(warn));
+    }
+
     // Utils
     private String getBanMessage(Punishment ban) {
         String message = (ban.isPermanent() ? permanentBanMessage : temporaryBanMessage)
@@ -200,6 +217,11 @@ public class PunishmentService {
                 .replace("{banner}", PlayerUtils.GetUsername(ban.issuedBy()));
         if (!ban.isPermanent()) message = message.replace("{time}", GetDuration.until(ban.expiresAt()));
         return message;
+    }
+    private String getWarnMessage(Punishment warn) {
+        return warnMessage
+                .replace("{reason}", warn.reason())
+                .replace("{warner}", PlayerUtils.GetUsername(warn.issuedBy()));
     }
     private String getMuteMessage(Punishment mute) {
         String message = (mute.isPermanent() ? permanentMuteMessage : temporaryMuteMessage)
