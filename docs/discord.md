@@ -25,7 +25,7 @@ Make sure it can see and send messages in each channel you'll use.
 1. In Discord, open **User Settings** → **Advanced** and turn on **Developer Mode**.
 2. Right-click each channel and click **Copy Channel ID**.
 
-Reports, bans and mutes can each have their own channel or share one.
+Reports, bans, mutes and warns can each have their own channel or share one.
 
 ### 4. Fill in config.yml
 ```yaml
@@ -37,6 +37,8 @@ DiscordBot:
   BanMessage:
     ChannelID: "123456789012345678"
   MuteMessage:
+    ChannelID: "123456789012345678"
+  WarnMessage:
     ChannelID: "123456789012345678"
 ```
 
@@ -51,6 +53,7 @@ A message type whose `ChannelID` is left as `CHANNELIDHERE` isn't posted.
 | `ReportMessage` | A player is reported |
 | `BanMessage` | A player is banned |
 | `MuteMessage` | A player is muted |
+| `WarnMessage` | A player is warned |
 
 Each one has a `ChannelID` and a `Layout`:
 
@@ -104,8 +107,8 @@ IP addresses aren't shown by default. Everyone who can read the channel would se
 | `{status}` | The [status](#status) |
 | `{server}` | The `ServerName` from `config.yml` |
 
-### BanMessage and MuteMessage
-`MuteMessage` uses `muted` and `mute` in place of `banned` and `ban`.
+### BanMessage, MuteMessage and WarnMessage
+`MuteMessage` uses `muted` and `mute` in place of `banned` and `ban`, and `WarnMessage` uses `warned` and `warn`. Warns don't run out, so the default `WarnMessage` layout has no duration or expiry.
 
 | Placeholder | Shows |
 |---|---|
@@ -125,6 +128,7 @@ IP addresses aren't shown by default. Everyone who can read the channel would se
 | Report | `OPEN`, then `RESOLVED` or `DISMISSED` |
 | Ban | `BANNED`, then `LIFTED` or `EXPIRED` |
 | Mute | `MUTED`, then `LIFTED` or `EXPIRED` |
+| Warn | `WARNED` |
 
 Once a report is closed, or a punishment is lifted or has run out, its embed turns `Status.Color` (grey by default). When a punishment ends, `{ban.expires}` / `{mute.expires}` changes from the countdown to when it was lifted or expired.
 
@@ -138,6 +142,7 @@ The texts are in `DiscordBot.Status`:
 | `Dismissed` | `` `DISMISSED` by {resolver.name} {time} `` | `{resolver.*}`, `{time}` |
 | `Banned` | `` `BANNED` `` | |
 | `Muted` | `` `MUTED` `` | |
+| `Warned` | `` `WARNED` `` | |
 | `Lifted` | `` `LIFTED` by {lifter.name} {time} `` | `{lifter.*}`, `{time}` |
 | `Expired` | `` `EXPIRED` {time} `` | `{time}` |
 

@@ -11,13 +11,24 @@ import java.awt.Color;
 public class BotData {
 
     // The {status} box, see DiscordBot.Status in config.yml
-    public enum Status { OPEN, PUNISHED, DISMISSED, BANNED, MUTED, LIFTED, EXPIRED }
+    public enum Status { OPEN, PUNISHED, DISMISSED, BANNED, MUTED, WARNED, LIFTED, EXPIRED;
+
+        // The status a new punishment's embed starts with
+        public static Status of(PunishmentType type) {
+            switch (type) {
+                case BAN: return BANNED;
+                case MUTE: return MUTED;
+                default: return WARNED;
+            }
+        }
+    }
 
     private final String token;
     private final String serverName;
     private final EmbedTemplate report;
     private final EmbedTemplate ban;
     private final EmbedTemplate mute;
+    private final EmbedTemplate warn;
     private final Color closedColour;
     private final FileConfiguration config;
 
@@ -28,6 +39,7 @@ public class BotData {
         report = template(config, "DiscordBot.ReportMessage");
         ban = template(config, "DiscordBot.BanMessage");
         mute = template(config, "DiscordBot.MuteMessage");
+        warn = template(config, "DiscordBot.WarnMessage");
         closedColour = EmbedTemplate.parseColour(config.getString("DiscordBot.Status.Color", "95A5A6"));
     }
 
@@ -42,7 +54,11 @@ public class BotData {
     public EmbedTemplate getReport() { return report; }
 
     public EmbedTemplate getPunishment(PunishmentType type) {
-        return type == PunishmentType.BAN ? ban : mute;
+        switch (type) {
+            case BAN: return ban;
+            case MUTE: return mute;
+            default: return warn;
+        }
     }
 
     // The colour an embed turns once its report or punishment is over
@@ -56,6 +72,7 @@ public class BotData {
             case DISMISSED: return text("Dismissed", "`DISMISSED` by {resolver.name} {time}");
             case BANNED: return text("Banned", "`BANNED`");
             case MUTED: return text("Muted", "`MUTED`");
+            case WARNED: return text("Warned", "`WARNED`");
             case LIFTED: return text("Lifted", "`LIFTED` by {lifter.name} {time}");
             default: return text("Expired", "`EXPIRED` {time}");
         }

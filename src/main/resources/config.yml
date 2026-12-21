@@ -122,6 +122,31 @@ DiscordBot:
       Footer: "{server} | Super-Report"
       Timestamp: true
 
+  # Placeholders: {warned.name} {warned.uuid} {warned.head} {warned.ip}
+  #               {punisher.name} {punisher.uuid} {punisher.head} {punisher.ip}
+  #               {warn.reason} {server}
+  WarnMessage:
+    ChannelID: "CHANNELIDHERE"
+    Layout:
+      Message: ""
+      Color: "F1C40F"
+      Author: "Warned by {punisher.name}"
+      AuthorIcon: "{punisher.head}"
+      Title: "{warned.name} has been warned"
+      Thumbnail: "{warned.head}"
+      Fields:
+        - Name: "Status"
+          Value: "{status}"
+          Inline: false
+        - Name: "Player"
+          Value: "{warned.name}"
+          Inline: true
+        - Name: "Reason"
+          Value: "{warn.reason}"
+          Inline: true
+      Footer: "{server} | Super-Report"
+      Timestamp: true
+
   # The {status} box at the top of each embed, which is updated as things change.
   # Text in `backticks` shows as a rounded box on Discord. Once a report or punishment is over its embed
   # is also recoloured with Color. {time} is when it changed, shown as e.g. "2 minutes ago"
@@ -133,6 +158,7 @@ DiscordBot:
     Dismissed: "`DISMISSED` by {resolver.name} {time}"
     Banned: "`BANNED`"
     Muted: "`MUTED`"
+    Warned: "`WARNED`"
     # {lifter.name}
     Lifted: "`LIFTED` by {lifter.name} {time}"
     Expired: "`EXPIRED` {time}"
