@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-// Shared layout for Ban-Reasons.yml and Mute-Reasons.yml
+// Shared layout for Ban-Reasons.yml, Mute-Reasons.yml and Warn-Reasons.yml
 public abstract class ReasonsConfig extends ConfigFile {
 
     // Reasons sit in a 3x3 grid in the middle of a 5 row menu
@@ -25,6 +25,15 @@ public abstract class ReasonsConfig extends ConfigFile {
         config().set("Info.Lore", Arrays.asList(lore));
     }
 
+    // An item that's only for show, like a label or a border. Clicking it does nothing
+    protected void decor(int slot, String material, String name, String... lore) {
+        String path = "Decor.Slot." + slot;
+        config().set(path + ".Material", material);
+        config().set(path + ".Name", name);
+        config().set(path + ".Lore", Arrays.asList(lore));
+        config().set(path + ".Amount", 1);
+    }
+
     // reason is what gets saved and shown on the ban or mute screen
     protected void reason(int slot, String material, String colour, String reason, String... description) {
         String path = "Items.Slot." + slot;
@@ -43,7 +52,7 @@ public abstract class ReasonsConfig extends ConfigFile {
 
     @Override
     protected boolean isRequired(String key) {
-        // Not the reasons or the info item, so admins can remove them
+        // Not the reasons, decor or the info item, so admins can remove them
         return key.equals("Title") || key.equals("Size") || key.startsWith("Fill.");
     }
 }

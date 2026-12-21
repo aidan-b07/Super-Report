@@ -1,40 +1,30 @@
 package dev.aidanbooth.superreport.configs;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
-public class WarnMenuConfig extends ConfigFile {
+public class WarnReasonsConfig extends ReasonsConfig {
     private static final int MAX_POINTS = 3;
 
-    public WarnMenuConfig() {
-        setup("WarnMenu.yml");
+    public WarnReasonsConfig() {
+        setup("Warn-Reasons.yml");
     }
 
     @Override
     protected void addDefaults() {
-        config().set("WarnMenu.Title", "&8Warn » {player}");
-        config().set("WarnMenu.Size", 45);
-        config().set("WarnMenu.Items.Fill.Material", "black_stained_glass_pane");
-        config().set("WarnMenu.Items.Fill.Name", " ");
-
-        // Option: false makes an item display only. Head: shows that player's skin on a player_head
-        String info = "WarnMenu.Items.Slot.4";
-        config().set(info + ".Material", "player_head");
-        config().set(info + ".Head", "{player}");
-        config().set(info + ".Name", "&e&lWarning &f{player}");
-        config().set(info + ".Lore", Arrays.asList(
+        menu("&8Warn » {player}", "black_stained_glass_pane");
+        info("player_head", "&e&lWarning &f{player}",
                 "&7Pick the rule {player} broke.",
                 "&7Worse offences give more points.",
                 "",
                 "&e■&8■■ &eMinor &8- &f1 point",
                 "&6■■&8■ &6Moderate &8- &f2 points",
-                "&c■■■ &cSerious &8- &f3 points"));
-        config().set(info + ".Amount", 1);
-        config().set(info + ".Option", false);
+                "&c■■■ &cSerious &8- &f3 points");
+        // Shows the warned player's skin
+        config().set("Info.Head", "{player}");
 
         // One row per severity, with matching glass at each end
-        int[] grid = ReasonsConfig.GRID;
+        int[] grid = GRID;
         edges(9, "yellow_stained_glass_pane", "&e&lMinor", "&71 warn point");
         reason(grid[0], "paper", "&e", 1, "Spamming",
                 "Flooding chat, repeating messages",
@@ -89,20 +79,14 @@ public class WarnMenuConfig extends ConfigFile {
 
     // The glass at both ends of a row, which says how serious the row is
     private void edges(int rowStart, String material, String name, String lore) {
-        for (int slot : new int[]{rowStart, rowStart + 8}) {
-            String path = "WarnMenu.Items.Slot." + slot;
-            config().set(path + ".Material", material);
-            config().set(path + ".Name", name);
-            config().set(path + ".Lore", Arrays.asList(lore));
-            config().set(path + ".Amount", 1);
-            config().set(path + ".Option", false);
-        }
+        decor(rowStart, material, name, lore);
+        decor(rowStart + 8, material, name, lore);
     }
 
     // reason is what gets saved and shown to the player. The stack size matches the points
     private void reason(int slot, String material, String colour, int points, String reason,
                         String about1, String about2, String when1, String when2) {
-        String path = "WarnMenu.Items.Slot." + slot;
+        String path = "Items.Slot." + slot;
         List<String> lore = new ArrayList<>();
         lore.add("&7" + about1);
         lore.add("&7" + about2);
@@ -121,7 +105,6 @@ public class WarnMenuConfig extends ConfigFile {
         config().set(path + ".Points", points);
         config().set(path + ".Lore", lore);
         config().set(path + ".Amount", points);
-        config().set(path + ".Option", true);
     }
 
     private static String pointsBar(String colour, int points) {
@@ -131,11 +114,5 @@ public class WarnMenuConfig extends ConfigFile {
             bar.append('■');
         }
         return bar.toString();
-    }
-
-    @Override
-    protected boolean isRequired(String key) {
-        // Not the reason slots, so admins can remove reasons
-        return key.equals("WarnMenu.Title") || key.equals("WarnMenu.Size") || key.startsWith("WarnMenu.Items.Fill.");
     }
 }

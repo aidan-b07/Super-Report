@@ -6,7 +6,6 @@ import dev.aidanbooth.superreport.pipeline.PipelineStepResult;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.inventories.PunishmentTypeInventory;
 import dev.aidanbooth.superreport.pipeline.shared.NavBar;
-import dev.aidanbooth.superreport.pipeline.warnPipeline.SelectWarnReasonStep;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -24,7 +23,7 @@ public class PunishTypeStep implements PipelineStep<PunishmentDraft> {
     public PipelineStepResult handleClick(Player player, PunishmentDraft data, InventoryClickEvent event) {
         switch (NavBar.click(event, data.getPunishmentType() != null)) {
             case BACK: return PipelineStepResult.BACK;
-            case NEXT: return continueWith(data.getPunishmentType());
+            case NEXT: return PipelineStepResult.NEXT;
             default: break;
         }
         if (event.getSlot() == PunishmentTypeInventory.BAN) return choose(data, PunishmentType.BAN);
@@ -33,16 +32,10 @@ public class PunishTypeStep implements PipelineStep<PunishmentDraft> {
         return PipelineStepResult.STAY;
     }
 
-    private static PipelineStepResult continueWith(PunishmentType type) {
-        return type == PunishmentType.WARN
-                ? PipelineStepResult.goTo(SelectWarnReasonStep.class)
-                : PipelineStepResult.NEXT;
-    }
-
     private static PipelineStepResult choose(PunishmentDraft data, PunishmentType type) {
         // Each type has its own list of reasons, so a reason picked for the other type no longer applies
         if (data.getPunishmentType() != type) data.setReason(null);
         data.setPunishmentType(type);
-        return continueWith(type);
+        return PipelineStepResult.NEXT;
     }
 }

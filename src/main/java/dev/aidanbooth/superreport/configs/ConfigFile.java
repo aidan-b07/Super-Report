@@ -13,6 +13,8 @@ import java.util.function.Predicate;
 
 public abstract class ConfigFile {
     private Main plugin = Main.getPlugin(Main.class);
+
+    private String name;
     private File file;
     private FileConfiguration config;
 
@@ -21,6 +23,8 @@ public abstract class ConfigFile {
     }
 
     public void setup(String name) {
+        this.name = name;
+
         if (!plugin.getDataFolder().exists()) {
             plugin.getDataFolder().mkdir();
         }
@@ -39,6 +43,10 @@ public abstract class ConfigFile {
             config = YamlConfiguration.loadConfiguration(file);
             addMissingKeys(name);
         }
+    }
+
+    public String fileName() {
+        return name;
     }
 
     // Writes the default values into config(). Don't save in here, setup() does that
