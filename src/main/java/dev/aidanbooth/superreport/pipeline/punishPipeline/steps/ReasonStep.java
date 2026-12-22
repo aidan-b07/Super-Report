@@ -49,6 +49,7 @@ public class ReasonStep implements PipelineStep<PunishmentDraft> {
 
         if(data.getPunishmentType() == PunishmentType.WARN) {
             data.setDuration(GetDuration.PERMANENT);
+            data.setPoints(config.config().getInt("Items.Slot." + event.getSlot() + ".Points", 1));
             return PipelineStepResult.COMPLETE;
         }
 

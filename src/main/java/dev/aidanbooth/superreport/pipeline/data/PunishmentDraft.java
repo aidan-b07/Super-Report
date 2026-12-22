@@ -24,6 +24,7 @@ public class PunishmentDraft {
     private List<Report> shownReports;
     private int page;
     private Report report;
+    private int points;
 
     public PunishmentDraft(UUID resolver) {
         this.resolver = resolver;
@@ -73,9 +74,12 @@ public class PunishmentDraft {
     public void setDuration(int duration) { this.duration = duration; }
     public void modifyDuration(int dt) { this.duration += dt; }
 
+    public int getPoints() { return this.points; }
+    public void setPoints(int points) { this.points = points; }
+
     // The punishment this draft describes, linked to its report and starting now
     public Punishment build(String server) {
         Long expiresAt = duration == -1 ? null : System.currentTimeMillis() + duration * 1000L;
-        return Punishment.issue(this.punishmentType, this.reported, this.reason, this.resolver, expiresAt, this.reportId, server);
+        return Punishment.issue(this.punishmentType, this.reported, this.reason, this.resolver, expiresAt, this.reportId, server, points);
     }
 }
