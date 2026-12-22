@@ -19,6 +19,9 @@ ServerName: "Minecraft Server"
 # Checks GitHub for a new release on startup and twice a day. Admins with superreport.updates are told when they join
 CheckForUpdates: true
 
+# How long warning points last for before expiring. Set to 0 to never expire
+PointsExpireAfterDays: 30
+
 #####~~DISCORD BOT~~#####
 # Every text setting below can use the placeholders listed for its message.
 # Anything set to "none" (or left empty) is left out of the embed.

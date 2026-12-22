@@ -44,6 +44,13 @@ public final class PunishmentRepository {
                 PunishmentRepository::map, player.toString(), type.name(), System.currentTimeMillis());
     }
 
+    // Points from warns that haven't expired or been removed
+    public int activePoints(UUID player) throws SQLException {
+        return database.queryFirst("SELECT COALESCE(SUM(`points`), 0) FROM " + Tables.PUNISHMENTS
+                        + " WHERE `player` = ? AND `type` = ? AND " + ACTIVE,
+                row -> row.getInt(1), player.toString(), PunishmentType.WARN.name(), System.currentTimeMillis()).orElse(0);
+    }
+
     // Lifts every active punishment of this type on the player and returns them as they are now
     public List<Punishment> liftActive(PunishmentType type, UUID player, UUID liftedBy, String reason) throws SQLException {
         long now = System.currentTimeMillis();
