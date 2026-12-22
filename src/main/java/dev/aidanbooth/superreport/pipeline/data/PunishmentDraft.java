@@ -25,6 +25,7 @@ public class PunishmentDraft {
     private int page;
     private Report report;
     private int points;
+    private WarnThreshold threshold;
 
     public PunishmentDraft(UUID resolver) {
         this.resolver = resolver;
@@ -68,10 +69,17 @@ public class PunishmentDraft {
     public void setPunishmentType(PunishmentType type) { this.punishmentType = type; }
     // Each type has its own list of reasons, so a reason picked for the other type no longer applies
     public void choosePunishment(PunishmentType type) {
-        if (this.punishmentType != type) this.reason = null;
+        if (this.punishmentType == type) return;
+        // A warn's duration is how long its points last, so it mustn't carry over to a ban or mute
+        if (this.punishmentType == PunishmentType.WARN) this.duration = 0;
         this.punishmentType = type;
+        this.reason = null;
         this.points = 0;
     }
+
+    // The ban or mute this warn would also give, shown on the confirm screen
+    public WarnThreshold getThreshold() { return this.threshold; }
+    public void setThreshold(WarnThreshold threshold) { this.threshold = threshold; }
 
     public String getReason() { return this.reason; }
     public void setReason(String reason) { this.reason = reason; }

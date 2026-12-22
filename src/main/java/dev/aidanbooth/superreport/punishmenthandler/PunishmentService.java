@@ -8,6 +8,7 @@ import dev.aidanbooth.superreport.database.model.Report;
 import dev.aidanbooth.superreport.pipeline.Pipeline;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
 import dev.aidanbooth.superreport.pipeline.data.WarnThreshold;
+import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.ConfirmWarnStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.DurationStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.PunishTypeStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.ReasonStep;
@@ -36,9 +37,9 @@ public class PunishmentService {
 
     // /punish picks ban, warn or mute first. /ban, /mute and /warn already know, so they start at the reason
     private final Pipeline<PunishmentDraft> punishPipeline = new Pipeline<>(this::punishFromMenu,
-            new PunishTypeStep(), new ReasonStep(), new DurationStep());
+            new PunishTypeStep(), new ReasonStep(), new DurationStep(), new ConfirmWarnStep());
     private final Pipeline<PunishmentDraft> typedPunishPipeline = new Pipeline<>(this::punishFromMenu,
-            new ReasonStep(), new DurationStep());
+            new ReasonStep(), new DurationStep(), new ConfirmWarnStep());
 
     public PunishmentService() {
        loadMessages();
@@ -235,6 +236,11 @@ public class PunishmentService {
             e.printStackTrace();
             return Optional.empty();
         }
+    }
+
+    // The red line telling staff a warn would also ban or mute the player
+    public String thresholdLine(String player, WarnThreshold threshold) {
+        return message("WarnThreshold.MenuLine", player, threshold.type(), null).replace("{duration}", threshold.duration());
     }
 
     // Gives the ban or mute a warn triggered, and tells the staff member who warned them

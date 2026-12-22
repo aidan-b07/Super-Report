@@ -65,10 +65,7 @@ public class ReasonInventory {
             Optional<WarnThreshold> threshold = triggered.computeIfAbsent(reasons.points(slot),
                     points -> plugin.getPunishmentService().triggeredBy(data.getReported(), points));
             if (!threshold.isPresent()) continue;
-            String line = plugin.getMessageConfig().get("WarnThreshold.MenuLine")
-                    .replace("{player}", data.getReportedName())
-                    .replace("{action}", threshold.get().type().pastTense())
-                    .replace("{duration}", threshold.get().duration());
+            String line = plugin.getPunishmentService().thresholdLine(data.getReportedName(), threshold.get());
             inventory.setItem(slot, MenuItems.withLore(inventory.getItem(slot), "", line));
         }
     }

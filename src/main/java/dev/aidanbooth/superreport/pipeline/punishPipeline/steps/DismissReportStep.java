@@ -4,7 +4,6 @@ import dev.aidanbooth.superreport.pipeline.PipelineStep;
 import dev.aidanbooth.superreport.pipeline.PipelineStepResult;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
 import dev.aidanbooth.superreport.pipeline.shared.ConfirmInventory;
-import dev.aidanbooth.superreport.pipeline.shared.NavBar;
 import dev.aidanbooth.superreport.utils.MenuItems;
 import dev.aidanbooth.superreport.utils.PlayerUtils;
 import org.bukkit.entity.Player;
@@ -36,13 +35,6 @@ public class DismissReportStep implements PipelineStep<PunishmentDraft> {
 
     @Override
     public PipelineStepResult handleClick(Player player, PunishmentDraft data, InventoryClickEvent event) {
-        switch (NavBar.click(event, true)) {
-            case BACK: return PipelineStepResult.BACK;
-            case NEXT: return PipelineStepResult.COMPLETE;
-            default: break;
-        }
-        if (event.getSlot() == ConfirmInventory.CONFIRM) return PipelineStepResult.COMPLETE;
-        if (event.getSlot() == ConfirmInventory.CANCEL) return PipelineStepResult.BACK;
-        return PipelineStepResult.STAY;
+        return ConfirmInventory.click(event);
     }
 }

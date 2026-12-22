@@ -6,6 +6,7 @@ import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.pipeline.PipelineStep;
 import dev.aidanbooth.superreport.pipeline.PipelineStepResult;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
+import dev.aidanbooth.superreport.pipeline.data.WarnThreshold;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.inventories.ReasonInventory;
 import dev.aidanbooth.superreport.pipeline.shared.NavBar;
 import dev.aidanbooth.superreport.utils.GetDuration;
@@ -15,6 +16,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.Optional;
 
 public class ReasonStep implements PipelineStep<PunishmentDraft> {
     private Main plugin = Main.getPlugin(Main.class);
@@ -31,7 +34,7 @@ public class ReasonStep implements PipelineStep<PunishmentDraft> {
             case BACK: return PipelineStepResult.BACK;
             // Warns have no duration, so they're done once the reason is picked
             case NEXT: return data.getPunishmentType() == PunishmentType.WARN
-                    ? PipelineStepResult.COMPLETE
+                    ? finishWarn(data)
                     : PipelineStepResult.NEXT;
             default: break;
         }
@@ -50,9 +53,17 @@ public class ReasonStep implements PipelineStep<PunishmentDraft> {
         if(data.getPunishmentType() == PunishmentType.WARN) {
             data.setDuration(GetDuration.of(config.config().getInt("PointsExpireAfterDays"), 86400));
             data.setPoints(plugin.getWarnReasonsConfig().points(event.getSlot()));
-            return PipelineStepResult.COMPLETE;
+            return finishWarn(data);
         }
 
         return PipelineStepResult.NEXT;
+    }
+
+    // Asks first if the warn would also ban or mute the player
+    private PipelineStepResult finishWarn(PunishmentDraft data) {
+        Optional<WarnThreshold> threshold = plugin.getPunishmentService().triggeredBy(data.getReported(), data.getPoints());
+        if (!threshold.isPresent()) return PipelineStepResult.COMPLETE;
+        data.setThreshold(threshold.get());
+        return PipelineStepResult.goTo(ConfirmWarnStep.class);
     }
 }

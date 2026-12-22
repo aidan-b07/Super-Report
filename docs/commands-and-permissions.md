@@ -30,7 +30,7 @@ Click a report in `/reports` to see both players' history (times reported, repor
 If someone else closes the report while you have it open, you're told and nothing is applied twice.
 
 ### Punishing
-Every punishment goes through the same menus: ban, mute or warn, a reason from [the reason menu](configuration/menus.md), then a length. Warns have no length, so they're given once a reason is picked.
+Every punishment goes through the same menus: ban, mute or warn, a reason from [the reason menu](configuration/menus.md), then a length. Warns have no length, so they're given once a reason is picked. If the warn would also ban or mute the player, the reason says so in red and you're asked to confirm first.
 - The length menu has +1 and -1 buttons for minutes, hours, days, weeks and months, presets from 1 day to 1 year, and Permanent.
 - **Back** and **Next** buttons are along the bottom of every menu.
 - A ban kicks the player straight away. Both bans and mutes apply on every server sharing the database.

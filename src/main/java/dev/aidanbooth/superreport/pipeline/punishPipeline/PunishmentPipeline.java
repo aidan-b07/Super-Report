@@ -18,6 +18,7 @@ public class PunishmentPipeline extends Pipeline<PunishmentDraft> {
                 new PunishTypeStep(),
                 new ReasonStep(),
                 new DurationStep(),
+                new ConfirmWarnStep(),
                 new DismissReportStep());
     }
 }
