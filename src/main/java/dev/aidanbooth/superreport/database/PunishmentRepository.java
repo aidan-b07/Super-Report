@@ -27,10 +27,10 @@ public final class PunishmentRepository {
     public void add(Punishment punishment) throws SQLException {
         database.update("INSERT INTO " + Tables.PUNISHMENTS
                         + " (`id`, `type`, `player`, `reason`, `issued_by`, `issued_at`, `expires_at`, `lifted_by`, `lifted_at`,"
-                        + " `lift_reason`, `report_id`, `server`, `notified`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        + " `lift_reason`, `report_id`, `server`, `notified`, `points`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 punishment.id().toString(), punishment.type().name(), punishment.player().toString(), punishment.reason(),
                 punishment.issuedBy().toString(), punishment.issuedAt(), punishment.expiresAt(), text(punishment.liftedBy()),
-                punishment.liftedAt(), punishment.liftReason(), text(punishment.reportId()), punishment.server(), false);
+                punishment.liftedAt(), punishment.liftReason(), text(punishment.reportId()), punishment.server(), false, punishment.points());
     }
 
     public Optional<Punishment> find(UUID id) throws SQLException {
@@ -104,6 +104,7 @@ public final class PunishmentRepository {
                 nullableLong(row, "lifted_at"),
                 row.getString("lift_reason"),
                 uuid(row, "report_id"),
-                row.getString("server"));
+                row.getString("server"),
+                row.getInt("points"));
     }
 }

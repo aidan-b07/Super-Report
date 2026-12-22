@@ -129,7 +129,7 @@ class RepositoryTest {
     void activePunishmentsIgnoreExpiredAndLiftedOnes() throws SQLException {
         long now = System.currentTimeMillis();
         Punishment expired = new Punishment(UUID.randomUUID(), PunishmentType.BAN, bob, "Old", staff, now - 20000,
-                now - 10000, null, null, null, null, "lobby");
+                now - 10000, null, null, null, null, "lobby", 0);
         punishments.add(expired);
         assertFalse(punishments.findActive(PunishmentType.BAN, bob).isPresent());
 
