@@ -7,6 +7,7 @@ import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.database.model.Report;
 import dev.aidanbooth.superreport.pipeline.Pipeline;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
+import dev.aidanbooth.superreport.pipeline.data.WarnThreshold;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.DurationStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.PunishTypeStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.ReasonStep;
@@ -121,6 +122,10 @@ public class PunishmentService {
 
     public PunishResult punishPlayer(Punishment punishment) {
         if (canBypass(punishment)) return PunishResult.BYPASSED;
+        // Worked out before saving, as the new points would already be in the total afterwards
+        Optional<WarnThreshold> threshold = punishment.type() == PunishmentType.WARN
+                ? triggeredBy(punishment.player(), punishment.points())
+                : Optional.empty();
         try {
             plugin.getPunishments().add(punishment);
         } catch (SQLException e) {
@@ -130,13 +135,18 @@ public class PunishmentService {
         plugin.getDiscordBot().sendPunishmentEmbed(punishment);
         if (punishment.type() == PunishmentType.BAN) executeKick(punishment);
         if (punishment.type() == PunishmentType.WARN) sendWarnMessage(punishment);
+        threshold.ifPresent(crossed -> applyThreshold(punishment, crossed));
         return PunishResult.APPLIED;
     }
 
     // Only works for online players, Bukkit can't check an offline player's permissions
     public boolean canBypass(Punishment punishment) {
-        Player target = Bukkit.getPlayer(punishment.player());
-        return target != null && target.hasPermission(punishment.type().bypassPermission());
+        return canBypass(punishment.player(), punishment.type());
+    }
+
+    private static boolean canBypass(UUID player, PunishmentType type) {
+        Player target = Bukkit.getPlayer(player);
+        return target != null && target.hasPermission(type.bypassPermission());
     }
 
     public enum LiftResult { LIFTED, NOT_PUNISHED, ERROR }
@@ -207,6 +217,44 @@ public class PunishmentService {
     private void sendWarnMessage(Punishment warn) {
         Player player = Bukkit.getPlayer(warn.player());
         if (player != null) player.sendMessage(getWarnMessage(warn));
+    }
+
+    // The ban or mute a warn worth this many points would also get the player, if any
+    public Optional<WarnThreshold> triggeredBy(UUID player, int points) {
+        try {
+            int before = plugin.getPunishments().activePoints(player);
+            Optional<WarnThreshold> crossed = WarnThreshold.crossed(plugin.getWarnReasonsConfig().thresholds(), before, before + points);
+            if (!crossed.isPresent()) return crossed;
+
+            PunishmentType type = crossed.get().type();
+            Optional<Punishment> current = findActive(type, player);
+            if (canBypass(player, type) || (current.isPresent() && crossed.get().isCoveredBy(current.get()))) return Optional.empty();
+            return crossed;
+        } catch (SQLException e) {
+            // Without the player's real total this could punish them wrongly, so do nothing
+            e.printStackTrace();
+            return Optional.empty();
+        }
+    }
+
+    // Gives the ban or mute a warn triggered, and tells the staff member who warned them
+    private void applyThreshold(Punishment warn, WarnThreshold threshold) {
+        String reason = plugin.getMessageConfig().get("WarnThreshold.Reason").replace("{points}", String.valueOf(threshold.points()));
+        Punishment punishment = Punishment.issue(threshold.type(), warn.player(), reason, warn.issuedBy(),
+                threshold.expiresAt(), null, warn.server());
+        // Read before a ban kicks them
+        String name = PlayerUtils.GetUsername(warn.player());
+        PunishResult result = punishPlayer(punishment);
+
+        String path = result == PunishResult.APPLIED ? "WarnThreshold.Applied" : "WarnThreshold.Error";
+        String text = message(path, name, threshold.type(), null)
+                .replace("{points}", String.valueOf(threshold.points()))
+                .replace("{duration}", threshold.duration());
+        // Next tick, so it comes after the message saying they've been warned
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            Player staff = Bukkit.getPlayer(warn.issuedBy());
+            if (staff != null) staff.sendMessage(text);
+        });
     }
 
     // Utils

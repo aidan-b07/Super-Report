@@ -215,6 +215,25 @@ class RepositoryTest {
     }
 
     @Test
+    void activePointsOnlyCountWarnsStillInForce() throws SQLException {
+        long now = System.currentTimeMillis();
+        assertEquals(0, punishments.activePoints(bob));
+
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Spamming", staff, now + 60000, null, "lobby", 1));
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Griefing", staff, null, null, "survival", 3));
+        assertEquals(4, punishments.activePoints(bob));
+
+        // Expired, given to someone else, or not a warn
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Old", staff, now - 1000, null, "lobby", 3));
+        punishments.add(Punishment.issue(PunishmentType.WARN, alice, "Spamming", staff, null, null, "lobby", 2));
+        punishments.add(Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, null, null, "lobby", 5));
+        assertEquals(4, punishments.activePoints(bob));
+
+        punishments.liftActive(PunishmentType.WARN, bob, staff, null);
+        assertEquals(0, punishments.activePoints(bob));
+    }
+
+    @Test
     void punishmentsHaveNoPointsUnlessGiven() throws SQLException {
         Punishment ban = Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, null, null, "lobby");
         punishments.add(ban);

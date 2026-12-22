@@ -114,8 +114,7 @@ public class Main extends JavaPlugin {
 
     public MessagesConfig getMessageConfig() { return mc; }
     public ReportMenuConfig getReportMenuConfig() { return rmc; }
-    public BanReasonsConfig getBanReasonConfig() { return brc; }
-    public MuteReasonsConfig getMuteReasonConfig() { return mrc; }
+    public WarnReasonsConfig getWarnReasonsConfig() { return warnReasonsConfig; }
     public ReasonsConfig getReasonConfig(PunishmentType type) {
         switch (type) {
             case BAN: return brc;

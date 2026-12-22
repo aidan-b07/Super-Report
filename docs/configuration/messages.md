@@ -68,6 +68,15 @@ Sent to the staff member who closed the report.
 | `PunishCommand.Bypassed` | `{player}`, `{action}` | The player has the bypass permission |
 | `PunishCommand.Error` | | The punishment couldn't be saved |
 
+## Warn thresholds
+For when a warn takes a player to one of the `Thresholds` in `Warn-Reasons.yml`.
+
+| Key | Placeholders | When it's used |
+|---|---|---|
+| `WarnThreshold.Reason` | `{points}` | The reason saved on the ban or mute, shown to the player and in Discord |
+| `WarnThreshold.Applied` | `{player}`, `{points}`, `{action}`, `{duration}` | Sent to the staff member when the player is banned or muted |
+| `WarnThreshold.Error` | `{player}`, `{points}`, `{action}` | Sent to the staff member when the ban or mute couldn't be saved. The warn still was |
+
 ## /unban and /unmute
 
 | Key | Placeholders | When it's sent |

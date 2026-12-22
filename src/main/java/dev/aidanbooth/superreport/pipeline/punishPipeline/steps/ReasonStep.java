@@ -48,8 +48,7 @@ public class ReasonStep implements PipelineStep<PunishmentDraft> {
         data.setReason(reason);
 
         if(data.getPunishmentType() == PunishmentType.WARN) {
-            int days = plugin.getConfig().getInt("PointsExpireAfterDays");
-            data.setDuration(days <= 0 ? GetDuration.PERMANENT : days * 86400);
+            data.setDuration(GetDuration.of(config.config().getInt("PointsExpireAfterDays"), 86400));
             data.setPoints(config.config().getInt("Items.Slot." + event.getSlot() + ".Points", 1));
             return PipelineStepResult.COMPLETE;
         }

@@ -1,17 +1,36 @@
 package dev.aidanbooth.superreport.configs;
 
+import dev.aidanbooth.superreport.Main;
+import dev.aidanbooth.superreport.pipeline.data.WarnThreshold;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class WarnReasonsConfig extends ReasonsConfig {
     private static final int MAX_POINTS = 3;
+    private final List<WarnThreshold> thresholds;
 
     public WarnReasonsConfig() {
         setup("Warn-Reasons.yml");
+        // Read once, so a mistake is only logged on startup and reload
+        thresholds = WarnThreshold.load(config().getConfigurationSection("Thresholds"), problem ->
+                Main.getPlugin(Main.class).getLogger().warning(fileName() + " > Thresholds: " + problem + ", so it was skipped"));
+    }
+
+    public List<WarnThreshold> thresholds() {
+        return thresholds;
     }
 
     @Override
     protected void addDefaults() {
+        config().options().header("PointsExpireAfterDays: how many days warn points count for. 0 = they never expire\n"
+                + "Thresholds: how many points a player needs before they're punished automatically.\n"
+                + "Type is BAN or MUTE. Hours is how long it lasts, 0 = permanent");
+        config().set("PointsExpireAfterDays", 30);
+        threshold(4, "MUTE", 1);
+        threshold(6, "MUTE", 24);
+        threshold(10, "BAN", 168);
+
         menu("&8Warn » {player}", "black_stained_glass_pane");
         info("player_head", "&e&lWarning &f{player}",
                 "&7Pick the rule {player} broke.",
@@ -75,6 +94,17 @@ public class WarnReasonsConfig extends ReasonsConfig {
                 "that aren't okay for everyone.",
                 "They can remove or change it",
                 "straight away.");
+    }
+
+    private void threshold(int points, String type, int hours) {
+        config().set("Thresholds." + points + ".Type", type);
+        config().set("Thresholds." + points + ".Hours", hours);
+    }
+
+    @Override
+    protected boolean isRequired(String key) {
+        // Not the thresholds, so admins can remove them
+        return key.equals("PointsExpireAfterDays") || super.isRequired(key);
     }
 
     // The glass at both ends of a row, which says how serious the row is
