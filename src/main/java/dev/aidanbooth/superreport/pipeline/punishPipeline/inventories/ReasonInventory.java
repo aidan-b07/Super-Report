@@ -22,7 +22,7 @@ public class ReasonInventory {
         // The bottom corners are always Back and Next, whatever the config puts there.
         // Warns have no duration, so for them Next gives the warn straight away
         boolean warn = data.getPunishmentType() == PunishmentType.WARN;
-        NavBar.add(inventory, data.isTypeFixed() ? null : "ban, mute or warn",
+        NavBar.add(inventory, data.isTypeFixed() ? null : warn ? "the previous menu" : "ban, mute or warn",
                 warn ? "Warn" : "Continue", data.getReason() != null,
                 warn ? "&7Warn &f" + data.getReportedName() + " &7for &f" + data.getReason() + "&7."
                      : "&7Keep &f" + data.getReason() + " &7and choose how long it lasts.");

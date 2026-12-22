@@ -9,7 +9,7 @@ import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
-// /punish <player> opens Ban or Mute, Reason, Duration. /ban and /mute (and the temp aliases) skip straight to the reason
+// /punish <player> opens Ban, Mute or Warn, Reason, Duration. /ban, /mute and /warn (and the temp aliases) skip straight to the reason
 public class PunishCommand implements CommandExecutor {
     private final Main plugin = Main.getPlugin(Main.class);
 
@@ -41,6 +41,7 @@ public class PunishCommand implements CommandExecutor {
         if (command.contains(":")) command = command.substring(command.indexOf(':') + 1);
         if (command.equals("ban") || command.equals("tempban")) return PunishmentType.BAN;
         if (command.equals("mute") || command.equals("tempmute")) return PunishmentType.MUTE;
+        if (command.equals("warn")) return PunishmentType.WARN;
         return null;
     }
 }

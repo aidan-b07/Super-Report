@@ -4,6 +4,7 @@ import com.cryptomorin.xseries.XMaterial;
 import dev.aidanbooth.superreport.Main;
 import dev.aidanbooth.superreport.database.model.PlayerData;
 import dev.aidanbooth.superreport.database.model.PlayerStats;
+import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.database.model.Report;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
 import dev.aidanbooth.superreport.pipeline.shared.NavBar;
@@ -21,9 +22,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-// One report: both players' profiles, the report itself, and Punish or Dismiss
+// One report: both players' profiles, the report itself, and Punish, Warn or Dismiss
 public class ControlPanelInventory {
     public static final int PUNISH = 29;
+    public static final int WARN = 31;
     public static final int DISMISS = 33;
 
     private final Main plugin = Main.getPlugin(Main.class);
@@ -36,7 +38,8 @@ public class ControlPanelInventory {
         inventory.setItem(13, details(data.getReport()));
         inventory.setItem(15, profile(data.getReporter(), "&a&lReporter: &f", "&7The player who sent the report."));
 
-        boolean punishing = data.getAction() == PunishmentDraft.Action.PUNISH;
+        boolean warning = data.getAction() == PunishmentDraft.Action.PUNISH && data.getPunishmentType() == PunishmentType.WARN;
+        boolean punishing = data.getAction() == PunishmentDraft.Action.PUNISH && !warning;
         boolean dismissing = data.getAction() == PunishmentDraft.Action.DISMISS;
         inventory.setItem(PUNISH, MenuItems.item(XMaterial.IRON_SWORD, "&c&lPunish " + reported, selected(punishing,
                 "&7Ban or mute this player.",
@@ -44,6 +47,12 @@ public class ControlPanelInventory {
                 "&7how long it lasts next.",
                 "",
                 "&e» Click to punish")));
+        inventory.setItem(WARN, MenuItems.item(XMaterial.PAPER, "&e&lWarn " + reported, selected(warning,
+                "&7Give them a warning and",
+                "&7some warn points.",
+                "&7You'll pick the reason next.",
+                "",
+                "&e» Click to warn")));
         inventory.setItem(DISMISS, MenuItems.item(XMaterial.BARRIER, "&a&lDismiss Report", selected(dismissing,
                 "&7Close this report without",
                 "&7punishing anyone.",
@@ -51,7 +60,7 @@ public class ControlPanelInventory {
                 "&e» Click to dismiss")));
 
         NavBar.add(inventory, "the report list", "Continue", data.getAction() != null,
-                "&7Carry on with " + (punishing ? "punishing " + reported : "dismissing this report") + ".");
+                "&7Carry on with " + (warning ? "warning " + reported : punishing ? "punishing " + reported : "dismissing this report") + ".");
         MenuItems.fill(inventory, XMaterial.BLACK_STAINED_GLASS_PANE);
         return inventory;
     }

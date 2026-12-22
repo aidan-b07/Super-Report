@@ -28,7 +28,7 @@ commands:
       - sr
     permission: superreport.help
   punish:
-    description: Ban or mute a player through the punish menus
+    description: Ban, mute or warn a player through the punish menus
     usage: /<command> <player>
     aliases:
       - ban
@@ -36,6 +36,10 @@ commands:
       - tempban
       - tempmute
     permission: superreport.punish
+  warn:
+    description: Warn a player through the warn menu
+    usage: /<command> <player>
+    permission: superreport.warn
 permissions:
   superreport.help:
     description: Allows use of '/superreport', which lists the commands the player can use. Typically used by everyone
@@ -57,6 +61,9 @@ permissions:
     default: op
   superreport.punish:
     description: Allows use of the '/punish' command. Typically used by admins
+    default: op
+  superreport.warn:
+    description: Allows use of the '/warn' command. Typically used by mods / admins
     default: op
   superreport.notifications:
     description: Tells the player when a report is submitted, and how many are open when they join. Typically used by mods / admins

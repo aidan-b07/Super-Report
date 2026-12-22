@@ -33,10 +33,7 @@ public class PunishTypeStep implements PipelineStep<PunishmentDraft> {
     }
 
     private static PipelineStepResult choose(PunishmentDraft data, PunishmentType type) {
-        // Each type has its own list of reasons, so a reason picked for the other type no longer applies
-        if (data.getPunishmentType() != type) data.setReason(null);
-        data.setPunishmentType(type);
-        data.setPoints(0);
+        data.choosePunishment(type);
         return PipelineStepResult.NEXT;
     }
 }

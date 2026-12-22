@@ -57,7 +57,7 @@ Sent to the staff member who closed the report.
 | `Punishment.Bypassed` | `{player}`, `{action}` | The player has the bypass permission. The report stays open |
 | `Punishment.Error` | | The punishment couldn't be saved. The report stays open |
 
-## /punish, /ban and /mute
+## /punish, /ban, /mute and /warn
 
 | Key | Placeholders | When it's sent |
 |---|---|---|

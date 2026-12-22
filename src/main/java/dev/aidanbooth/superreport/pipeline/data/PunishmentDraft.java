@@ -37,7 +37,7 @@ public class PunishmentDraft {
     public String getReportedName() { return this.reportedName != null ? this.reportedName : PlayerUtils.GetUsername(this.reported); }
     public void setReportedName(String name) { this.reportedName = name; }
 
-    // Set by /ban and /mute, which skip the ban or mute menu
+    // Set by /ban, /mute and /warn, which skip the ban, mute or warn menu
     public boolean isTypeFixed() { return this.typeFixed; }
     public void setTypeFixed(boolean typeFixed) { this.typeFixed = typeFixed; }
 
@@ -66,6 +66,12 @@ public class PunishmentDraft {
 
     public PunishmentType getPunishmentType() { return this.punishmentType; }
     public void setPunishmentType(PunishmentType type) { this.punishmentType = type; }
+    // Each type has its own list of reasons, so a reason picked for the other type no longer applies
+    public void choosePunishment(PunishmentType type) {
+        if (this.punishmentType != type) this.reason = null;
+        this.punishmentType = type;
+        this.points = 0;
+    }
 
     public String getReason() { return this.reason; }
     public void setReason(String reason) { this.reason = reason; }

@@ -1,5 +1,6 @@
 package dev.aidanbooth.superreport.pipeline.punishPipeline.steps;
 
+import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.pipeline.PipelineStep;
 import dev.aidanbooth.superreport.pipeline.PipelineStepResult;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
@@ -22,23 +23,30 @@ public class ControlPanelStep implements PipelineStep<PunishmentDraft> {
     public PipelineStepResult handleClick(Player player, PunishmentDraft data, InventoryClickEvent event) {
         switch (NavBar.click(event, data.getAction() != null)) {
             case BACK: return PipelineStepResult.BACK;
-            case NEXT: return continueWith(data.getAction());
+            case NEXT: return continueWith(data);
             default: break;
         }
         if (event.getSlot() == ControlPanelInventory.PUNISH) {
             data.setAction(PunishmentDraft.Action.PUNISH);
-            return continueWith(data.getAction());
+            return PipelineStepResult.goTo(PunishTypeStep.class);
+        }
+        if (event.getSlot() == ControlPanelInventory.WARN) {
+            // Still a punishment, just with the type already picked
+            data.setAction(PunishmentDraft.Action.PUNISH);
+            data.choosePunishment(PunishmentType.WARN);
+            return continueWith(data);
         }
         if (event.getSlot() == ControlPanelInventory.DISMISS) {
             data.setAction(PunishmentDraft.Action.DISMISS);
-            return continueWith(data.getAction());
+            return continueWith(data);
         }
         return PipelineStepResult.STAY;
     }
 
-    private static PipelineStepResult continueWith(PunishmentDraft.Action action) {
-        return action == PunishmentDraft.Action.PUNISH
-                ? PipelineStepResult.goTo(PunishTypeStep.class)
-                : PipelineStepResult.goTo(DismissReportStep.class);
+    private static PipelineStepResult continueWith(PunishmentDraft data) {
+        if (data.getAction() == PunishmentDraft.Action.DISMISS) return PipelineStepResult.goTo(DismissReportStep.class);
+        return data.getPunishmentType() == PunishmentType.WARN
+                ? PipelineStepResult.goTo(ReasonStep.class)
+                : PipelineStepResult.goTo(PunishTypeStep.class);
     }
 }

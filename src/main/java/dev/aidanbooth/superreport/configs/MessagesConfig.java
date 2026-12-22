@@ -65,8 +65,8 @@ public class MessagesConfig extends ConfigFile {
         config().set("Punishment.Bypassed", "{prefix}&c- &6{player} &ccan't be {action}, they have the bypass permission! The report is still open.");
         config().set("Punishment.Error", "{prefix}&c- The punishment couldn't be saved, so the report is still open! Check the console for errors.");
 
-        // /punish, /ban and /mute. {action} is banned, muted or warned, {duration} is "for 3 days" or "permanently" and is left out for warns
-        config().set("PunishCommand.Usage", "{prefix}&e- Usage: &6/punish <player>&e, &6/ban <player> &eor &6/mute <player>");
+        // /punish, /ban, /mute and /warn. {action} is banned, muted or warned, {duration} is "for 3 days" or "permanently" and is left out for warns
+        config().set("PunishCommand.Usage", "{prefix}&e- Usage: &6/punish <player>&e, &6/ban <player>&e, &6/mute <player> &eor &6/warn <player>");
         config().set("PunishCommand.Self", "{prefix}&c- You can't punish yourself!");
         config().set("PunishCommand.Applied", "{prefix}&a- &6{player} &ahas been {action} {duration} for &6{reason}&a!");
         config().set("PunishCommand.AlreadyPunished", "{prefix}&c- &6{player} &cis already {action}!");

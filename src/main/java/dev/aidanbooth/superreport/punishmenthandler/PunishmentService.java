@@ -34,7 +34,7 @@ public class PunishmentService {
     private String temporaryMuteMessage;
     private String warnMessage;
 
-    // /punish picks ban, warn or mute first. /ban and /mute already know, so they start at the reason
+    // /punish picks ban, warn or mute first. /ban, /mute and /warn already know, so they start at the reason
     private final Pipeline<PunishmentDraft> punishPipeline = new Pipeline<>(this::punishFromMenu,
             new PunishTypeStep(), new ReasonStep(), new DurationStep());
     private final Pipeline<PunishmentDraft> typedPunishPipeline = new Pipeline<>(this::punishFromMenu,
@@ -44,7 +44,7 @@ public class PunishmentService {
        loadMessages();
     }
 
-    // Opens the punish menus for a player. type is null for /punish, or set by /ban and /mute
+    // Opens the punish menus for a player. type is null for /punish, or set by /ban, /mute and /warn
     public void openPunishMenu(Player staff, UUID target, String targetName, PunishmentType type) {
         if (type != null) {
             Player online = Bukkit.getPlayer(target);

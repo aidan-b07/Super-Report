@@ -213,6 +213,8 @@ public class Main extends JavaPlugin {
         getCommand("unban").setExecutor(new UnbanCommand());
         getCommand("unmute").setExecutor(new UnmuteCommand());
         getCommand("punish").setExecutor(new PunishCommand());
+        // Its own command rather than an alias, so staff can be allowed to warn but not ban or mute
+        getCommand("warn").setExecutor(new PunishCommand());
         SuperReportCommand superReport = new SuperReportCommand(this);
         getCommand("superreport").setExecutor(superReport);
         getCommand("superreport").setTabCompleter(superReport);
