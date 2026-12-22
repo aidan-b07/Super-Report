@@ -59,6 +59,34 @@ class RepositoryTest {
     }
 
     @Test
+    void upgradingFromVersion1KeepsPunishmentsWithNoPoints() throws SQLException {
+        // Put the table back to how 2.0 and 2.1 had it
+        database.execute("ALTER TABLE " + Tables.PUNISHMENTS + " DROP COLUMN `points`");
+        database.update("UPDATE " + Tables.SCHEMA + " SET `version` = 1");
+        UUID id = UUID.randomUUID();
+        database.update("INSERT INTO " + Tables.PUNISHMENTS
+                        + " (`id`, `type`, `player`, `reason`, `issued_by`, `issued_at`, `server`, `notified`)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                id.toString(), "BAN", bob.toString(), "Hacking", staff.toString(), 1000L, "lobby", true);
+
+        database.close();
+        database.connect();
+        Punishment old = punishments.find(id).get();
+        assertEquals("Hacking", old.reason());
+        assertEquals(0, old.points());
+    }
+
+    @Test
+    void migrationsCanRunAgainAfterBeingCutOff() throws SQLException {
+        // Everything was added, but the server was killed before the version was saved
+        database.update("UPDATE " + Tables.SCHEMA + " SET `version` = 0");
+        database.close();
+        database.connect();
+        int version = database.queryFirst("SELECT `version` FROM " + Tables.SCHEMA, row -> row.getInt(1)).orElse(-1);
+        assertEquals(Migrations.latest(), version);
+    }
+
+    @Test
     void joinAddsThenUpdatesAPlayer() throws SQLException {
         players.recordJoin(alice, "Alice", "1.2.3.4", "lobby");
         PlayerData first = players.find(alice).get();
@@ -171,6 +199,26 @@ class RepositoryTest {
         assertEquals("Appeal accepted", stored.liftReason());
         assertEquals(reportId, stored.reportId());
         assertEquals(1, punishments.history(bob).size());
+    }
+
+    @Test
+    void warnsKeepTheirPoints() throws SQLException {
+        Punishment warn = Punishment.issue(PunishmentType.WARN, bob, "Advertising", staff, null, null, "lobby", 2);
+        punishments.add(warn);
+        assertEquals(2, punishments.find(warn.id()).get().points());
+
+        // Lifting a warn doesn't wipe what it was worth
+        List<Punishment> lifted = punishments.liftActive(PunishmentType.WARN, bob, alice, null);
+        assertEquals(1, lifted.size());
+        assertEquals(2, lifted.get(0).points());
+        assertEquals(2, punishments.find(warn.id()).get().points());
+    }
+
+    @Test
+    void punishmentsHaveNoPointsUnlessGiven() throws SQLException {
+        Punishment ban = Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, null, null, "lobby");
+        punishments.add(ban);
+        assertEquals(0, punishments.find(ban.id()).get().points());
     }
 
     @Test

@@ -67,7 +67,7 @@ public final class Punishment {
     public String liftReason() { return liftReason; }
     public UUID reportId() { return reportId; }
     public String server() { return server; }
-    public int points() { return points; };
+    public int points() { return points; }
 
     public boolean isPermanent() {
         return expiresAt == null;
