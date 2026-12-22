@@ -21,6 +21,11 @@ public class WarnReasonsConfig extends ReasonsConfig {
         return thresholds;
     }
 
+    // How many points the reason in this slot gives
+    public int points(int slot) {
+        return config().getInt("Items.Slot." + slot + ".Points", 1);
+    }
+
     @Override
     protected void addDefaults() {
         config().options().header("PointsExpireAfterDays: how many days warn points count for. 0 = they never expire\n"

@@ -73,8 +73,9 @@ public class MessagesConfig extends ConfigFile {
         config().set("PunishCommand.Bypassed", "{prefix}&c- &6{player} &ccan't be {action}, they have the bypass permission!");
         config().set("PunishCommand.Error", "{prefix}&c- The punishment couldn't be saved! Check the console for errors.");
 
-        // A warn that takes a player to a threshold in Warn-Reasons.yml. Reason is what's saved on the ban or mute, the others go to staff
+        // A warn that takes a player to a threshold in Warn-Reasons.yml. Reason is what's saved on the ban or mute, MenuLine goes under reasons that would trigger one, the others are sent to staff
         config().set("WarnThreshold.Reason", "Reached {points} warn points");
+        config().set("WarnThreshold.MenuLine", "&cThey'll also be {action} {duration}!");
         config().set("WarnThreshold.Applied", "{prefix}&e- &6{player} &ereached &6{points} &ewarn points and has been {action} {duration}!");
         config().set("WarnThreshold.Error", "{prefix}&c- &6{player} &creached &6{points} &cwarn points but couldn't be {action}! Check the console for errors.");
 

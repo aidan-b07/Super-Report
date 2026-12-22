@@ -78,6 +78,16 @@ public final class MenuItems {
         return item;
     }
 
+    // The same item with more lines under its lore. Lines are already coloured
+    public static ItemStack withLore(ItemStack item, String... lines) {
+        ItemMeta meta = item.getItemMeta();
+        List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+        lore.addAll(java.util.Arrays.asList(lines));
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        return item;
+    }
+
     // Puts the fill item in every empty slot
     public static void fill(Inventory inventory, FileConfiguration config, String path, String fileName) {
         String material = config.getString(path + ".Material", "gray_stained_glass_pane");
