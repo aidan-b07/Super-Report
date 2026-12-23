@@ -43,7 +43,9 @@ public class WarnReasonsConfig extends ReasonsConfig {
                 "",
                 "&e■&8■■ &eMinor &8- &f1 point",
                 "&6■■&8■ &6Moderate &8- &f2 points",
-                "&c■■■ &cSerious &8- &f3 points");
+                "&c■■■ &cSerious &8- &f3 points",
+                "",
+                "&7Active points: &f{total}");
         // Shows the warned player's skin
         config().set("Info.Head", "{player}");
 

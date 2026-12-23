@@ -124,7 +124,7 @@ DiscordBot:
 
   # Placeholders: {warned.name} {warned.uuid} {warned.head} {warned.ip}
   #               {punisher.name} {punisher.uuid} {punisher.head} {punisher.ip}
-  #               {warn.reason} {server}
+  #               {warn.reason} {warn.points} {server}
   WarnMessage:
     ChannelID: "CHANNELIDHERE"
     Layout:
@@ -143,6 +143,9 @@ DiscordBot:
           Inline: true
         - Name: "Reason"
           Value: "{warn.reason}"
+          Inline: true
+        - Name: "Points"
+          Value: "{warn.points}"
           Inline: true
       Footer: "{server} | Super-Report"
       Timestamp: true

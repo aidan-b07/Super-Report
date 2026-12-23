@@ -101,10 +101,11 @@ public class MessagesConfig extends ConfigFile {
                 "&1&l[&9&lSuper-Report&1&l] &c- You have been muted by &6{muter}&c for",
                 "&6{reason} &cThis mute is &6permanent"));
 
-        // Sent to a player when they're warned: {warner}, {reason}
+        // Sent to a player when they're warned: {warner}, {reason}, {points} for this warn, {total} for all their active points
         config().set("WarnMessage", Arrays.asList(
                 "&1&l[&9&lSuper-Report&1&l] &c- You have been warned by &6{warner}&c for",
-                "&6{reason}"));
+                "&6{reason}",
+                "&cWarn points: &6+{points} &c(&6{total} &cin total)"));
     }
 
     @Override

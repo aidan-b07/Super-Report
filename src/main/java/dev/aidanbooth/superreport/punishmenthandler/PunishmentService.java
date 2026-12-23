@@ -259,8 +259,12 @@ public class PunishmentService {
         Player player = Bukkit.getPlayer(warn.player());
         if (player == null) return;
         try {
+            // Read before it's marked as shown, so if this fails the player still sees it later
+            int total = plugin.getPunishments().activePoints(warn.player());
             // Marked first, so checks finding the same warn can't show it twice
-            if (plugin.getPunishments().markNotified(warn.id())) player.sendMessage(getWarnMessage(warn));
+            if (plugin.getPunishments().markNotified(warn.id())) {
+                player.sendMessage(fillWarn(warnMessage, warn, PlayerUtils.GetUsername(warn.issuedBy()), total));
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -326,10 +330,13 @@ public class PunishmentService {
         if (!ban.isPermanent()) message = message.replace("{time}", GetDuration.until(ban.expiresAt()));
         return message;
     }
-    private String getWarnMessage(Punishment warn) {
-        return warnMessage
-                .replace("{reason}", warn.reason())
-                .replace("{warner}", PlayerUtils.GetUsername(warn.issuedBy()));
+    // total is every active point the player has, including this warn's
+    static String fillWarn(String message, Punishment warn, String warner, int total) {
+        return message
+                .replace("{warner}", warner)
+                .replace("{points}", String.valueOf(warn.points()))
+                .replace("{total}", String.valueOf(total))
+                .replace("{reason}", warn.reason());
     }
     private String getMuteMessage(Punishment mute) {
         String message = (mute.isPermanent() ? permanentMuteMessage : temporaryMuteMessage)

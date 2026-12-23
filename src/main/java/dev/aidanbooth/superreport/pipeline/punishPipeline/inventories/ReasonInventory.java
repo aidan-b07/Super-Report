@@ -14,6 +14,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -23,7 +24,7 @@ public class ReasonInventory {
     private Main plugin = Main.getPlugin(Main.class);
 
     public Inventory create(InventoryHolder holder, PunishmentDraft data) {
-        Inventory inventory = build(holder, plugin.getReasonConfig(data.getPunishmentType()), data.getReportedName());
+        Inventory inventory = build(holder, plugin.getReasonConfig(data.getPunishmentType()), placeholders(data));
         // The bottom corners are always Back and Next, whatever the config puts there.
         // Warns have no duration, so for them Next gives the warn straight away
         boolean warn = data.getPunishmentType() == PunishmentType.WARN;
@@ -35,10 +36,26 @@ public class ReasonInventory {
         return inventory;
     }
 
-    private Inventory build(InventoryHolder holder, ReasonsConfig reasons, String player) {
+    // {player} works in every reason menu, {total} (their active warn points) only when warning
+    private UnaryOperator<String> placeholders(PunishmentDraft data) {
+        String player = data.getReportedName();
+        if (data.getPunishmentType() != PunishmentType.WARN) return text -> text.replace("{player}", player);
+        String total = activePoints(data);
+        return text -> text.replace("{player}", player).replace("{total}", total);
+    }
+
+    private String activePoints(PunishmentDraft data) {
+        try {
+            return String.valueOf(plugin.getPunishments().activePoints(data.getReported()));
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return "Unknown";
+        }
+    }
+
+    private Inventory build(InventoryHolder holder, ReasonsConfig reasons, UnaryOperator<String> placeholders) {
         FileConfiguration config = reasons.config();
         String fileName = reasons.fileName();
-        UnaryOperator<String> placeholders = text -> text.replace("{player}", player);
 
         String title = MenuItems.title(config.getString("Title"), placeholders);
         Inventory inventory = Bukkit.createInventory(holder, config.getInt("Size", 45), title);

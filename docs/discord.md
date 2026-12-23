@@ -108,13 +108,14 @@ IP addresses aren't shown by default. Everyone who can read the channel would se
 | `{server}` | The `ServerName` from `config.yml` |
 
 ### BanMessage, MuteMessage and WarnMessage
-`MuteMessage` uses `muted` and `mute` in place of `banned` and `ban`, and `WarnMessage` uses `warned` and `warn`. Warns don't run out, so the default `WarnMessage` layout has no duration or expiry.
+`MuteMessage` uses `muted` and `mute` in place of `banned` and `ban`, and `WarnMessage` uses `warned` and `warn`. For a warn, the duration and expiry are how long its points count for (`PointsExpireAfterDays` in `Warn-Reasons.yml`). The default `WarnMessage` layout leaves them out and shows `{warn.points}` instead.
 
 | Placeholder | Shows |
 |---|---|
 | `{banned.*}` | The banned player |
 | `{punisher.*}` | The staff member who issued it |
 | `{ban.reason}` | The reason |
+| `{warn.points}` | How many points the warn is worth. Only for warns |
 | `{ban.duration}` | The full length, e.g. `3 days` or `Permanent` |
 | `{ban.expires}` | When it ends, as a date and a live countdown (e.g. `in 3 days`), or `Never` |
 | `{status}` | The [status](#status) |
@@ -128,9 +129,9 @@ IP addresses aren't shown by default. Everyone who can read the channel would se
 | Report | `OPEN`, then `RESOLVED` or `DISMISSED` |
 | Ban | `BANNED`, then `LIFTED` or `EXPIRED` |
 | Mute | `MUTED`, then `LIFTED` or `EXPIRED` |
-| Warn | `WARNED` |
+| Warn | `WARNED`, then `LIFTED` or `EXPIRED` |
 
-Once a report is closed, or a punishment is lifted or has run out, its embed turns `Status.Color` (grey by default). When a punishment ends, `{ban.expires}` / `{mute.expires}` changes from the countdown to when it was lifted or expired.
+Once a report is closed, or a punishment is lifted or has run out, its embed turns `Status.Color` (grey by default). When a punishment ends, `{ban.expires}` / `{mute.expires}` / `{warn.expires}` changes from the countdown to when it was lifted or expired.
 
 The texts are in `DiscordBot.Status`:
 

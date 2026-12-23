@@ -98,6 +98,7 @@ public class EmbedSender {
         addPlayer(placeholders, target, punishment.player(), ips);
         addPlayer(placeholders, "punisher", punishment.issuedBy(), ips);
         placeholders.put(prefix + ".reason", punishment.reason());
+        if (punishment.type() == PunishmentType.WARN) placeholders.put("warn.points", String.valueOf(punishment.points()));
         placeholders.put(prefix + ".duration", punishment.isPermanent()
                 ? "Permanent"
                 : GetDuration.format((punishment.expiresAt() - punishment.issuedAt()) / 1000));
