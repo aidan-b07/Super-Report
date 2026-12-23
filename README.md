@@ -233,6 +233,23 @@ The plugin is built to `target/SuperReport.jar`.
 
 Without `-Dserver.skip=true`, the build also downloads a Paper test server into `run/<version>/` and installs the plugin there. Pick the version with `-Dserver.version=1.8.8`, or use `-Dserver.version=all` to install into every test server you already have. The `debug-plugin/` folder holds test-only tools for those servers and is never part of a release.
 
+## Planned
+
+What's coming, and what's been added recently. The order can change.
+
+- [x] **Warns:** `/warn` with points that expire
+- [x] **Automatic punishments:** a mute or ban when a player reaches enough warn points
+- [x] **`/unwarn`:** remove a warn, along with any automatic punishment it caused
+- [ ] **Player profiles:** `/profile <player>` to see someone's reports, bans, mutes and warns in one place
+- [ ] **Importing from other plugins:** bring your punishments across from LiteBans and others
+- [ ] **`/kick`:** with a reason menu, and saved in the player's history
+- [ ] **Mutes that cover more than chat:** choose commands muted players can't use, like `/msg`
+- [ ] **Report alerts on every server:** tell staff across the whole network about new reports
+- [ ] **Alt account detection:** spot players who may be on a second account
+- [ ] **PlaceholderAPI support:** use things like open reports and warn points in scoreboards and tab lists
+
+Want something that isn't here? Suggest it in the [support Discord](https://discord.gg/3wqbfmX74P).
+
 ## Support
 
 Found a bug or have an idea? [Open an issue](https://github.com/aidan-b07/Super-Report/issues) or ask in the [support Discord](https://discord.gg/3wqbfmX74P).
