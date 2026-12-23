@@ -40,7 +40,7 @@ Every punishment goes through the same menus: ban, mute or warn, a reason from [
 ### Lifting
 `/unban` and `/unmute` lift the punishment early. It stays in the player's history, marked as lifted. A punishment that has already run out counts as not banned or not muted.
 
-`/unwarn` lists every warn a player has had, newest first. Click one and confirm to remove it, then the list opens again so you can remove more. Its points stop counting straight away, and it stays in the list marked as removed. A mute or ban the warn already triggered stays in place, so use `/unmute` or `/unban` for that.
+`/unwarn` lists every warn a player has had, newest first. Click one and confirm to remove it, then the list opens again so you can remove more. Its points stop counting straight away, and it stays in the list marked as removed. If the player got an automatic mute or ban that they wouldn't have had without this warn, that's lifted too, and the confirm screen says so first. Staff also need `superreport.unmute` or `superreport.unban` for that, otherwise it stays in place.
 
 ### Reloading
 `/superreport reload` reads `config.yml`, `Messages.yml` and the four menu files again, and reconnects the Discord bot with its new settings. Menus already open keep showing what they opened with until they're reopened.

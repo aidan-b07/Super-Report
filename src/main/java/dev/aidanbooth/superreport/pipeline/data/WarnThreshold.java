@@ -57,6 +57,30 @@ public final class WarnThreshold {
         return Optional.ofNullable(highest);
     }
 
+    // The automatic bans and mutes the player wouldn't have without this warn. history is all their punishments.
+    // Goes by the warns that counted at the time, so points expiring since then don't matter
+    public static List<Punishment> undoneBy(Punishment warn, List<Punishment> history) {
+        List<Punishment> warns = new ArrayList<>();
+        for (Punishment other : history) {
+            if (other.type() == PunishmentType.WARN && !other.isLifted() && !other.id().equals(warn.id())) warns.add(other);
+        }
+        int now = warns.stream().filter(Punishment::isActive).mapToInt(Punishment::points).sum();
+
+        List<Punishment> undone = new ArrayList<>();
+        for (Punishment punishment : history) {
+            boolean automatic = punishment.type() != PunishmentType.WARN && punishment.points() > 0;
+            if (!automatic || !punishment.isActive() || warn.issuedAt() > punishment.issuedAt()) continue;
+            int then = warns.stream().filter(other -> countedAt(other, punishment.issuedAt())).mapToInt(Punishment::points).sum();
+            // Warns given since can also be enough to keep it
+            if (then < punishment.points() && now < punishment.points()) undone.add(punishment);
+        }
+        return undone;
+    }
+
+    private static boolean countedAt(Punishment warn, long time) {
+        return warn.issuedAt() <= time && (warn.isPermanent() || warn.expiresAt() > time);
+    }
+
     public int points() { return points; }
     public PunishmentType type() { return type; }
 

@@ -25,7 +25,7 @@
 - **Reporting in a couple of clicks.** `/report <player>` opens a menu of reasons, or `/report <player> <reason>` sends it straight away. Staff online are told immediately, and again when they join if reports are waiting.
 - **One place to review everything.** `/reports` lists open reports with each player's head, newest first. Open one to see both players' history, then punish or dismiss it.
 - **Bans and mutes without typing durations.** Pick ban or mute, a reason and a length (with presets for common ones) from menus. `/punish`, `/ban` and `/mute` use the same menus without a report.
-- **Warns that add up.** `/warn` gives a player points based on the reason. Reach a set number and they're muted or banned automatically, and staff see it coming before they click. Points expire after 30 days by default, and `/unwarn` removes a warn early.
+- **Warns that add up.** `/warn` gives a player points based on the reason. Reach a set number and they're muted or banned automatically, and staff see it coming before they click. Points expire after 30 days by default, and `/unwarn` removes a warn early, along with any automatic mute or ban it caused.
 - **A Discord log that stays up to date.** Reports, bans, mutes and warns are posted as embeds. When a report is dealt with, or a punishment is lifted or runs out, the original message updates to show it.
 - **Full history.** Nothing is deleted: every report and punishment is kept with who handled it and when.
 - **Networks supported.** Share one MySQL database between servers. Bans and warn points apply everywhere, and players on other servers can be reported.

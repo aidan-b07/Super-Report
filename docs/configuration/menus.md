@@ -173,7 +173,7 @@ Each threshold is a number of points, with the punishment a player gets for reac
 - **Each one triggers when it's reached or passed.** Going from 4 points to 5 doesn't mute the player again. If one warn passes several thresholds, only the highest is used.
 - **Longer punishments are kept.** Nothing happens if the player already has a ban or mute of that type lasting at least as long.
 - **Bypass permissions still work.** A player online with `superreport.banbypass` or `superreport.mutebypass` isn't banned or muted.
-- **Removing a warn doesn't undo it.** Use `/unban` or `/unmute` as well.
+- **Removing a warn can undo it.** If the player wouldn't have reached the threshold without that warn, `/unwarn` lifts the ban or mute too. It stays if newer warns still keep them at the threshold, and points expiring never lifts it.
 - **To turn them off,** delete the whole `Thresholds` section. It won't come back.
 
 A threshold that isn't set up properly is skipped, and the console says what's wrong with it.

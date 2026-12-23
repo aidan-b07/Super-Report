@@ -90,7 +90,11 @@ For when a warn takes a player to one of the `Thresholds` in `Warn-Reasons.yml`.
 | `UnmuteCommand.Fail` | `{player}` | The mute couldn't be lifted |
 | `UnwarnCommand.Successful` | `{player}`, `{reason}`, `{points}` | The warn was removed |
 | `UnwarnCommand.AlreadyRemoved` | `{player}`, `{reason}`, `{points}` | Someone else removed the warn while the menu was open |
+| `UnwarnCommand.AlsoLifts` | `{type}` (`ban` or `mute`) | Shown on the confirm screen when removing the warn also lifts an automatic ban or mute |
+| `UnwarnCommand.CantLift` | `{type}` | Shown there instead when the staff member can't use `/unban` or `/unmute`, so it stays |
 | `UnwarnCommand.Fail` | `{player}` | The warns couldn't be loaded, or the warn couldn't be removed |
+
+An automatic ban or mute lifted by `/unwarn` uses the `UnbanCommand` or `UnmuteCommand` messages.
 
 ## Ban screen, mute notice and warn message
 These are lists: each entry is one line.

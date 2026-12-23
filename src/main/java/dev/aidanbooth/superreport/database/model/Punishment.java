@@ -18,6 +18,7 @@ public final class Punishment {
     private final String liftReason;
     private final UUID reportId;
     private final String server;
+    // What a warn is worth. On a ban or mute, the threshold that gave it automatically, or 0 if staff did
     private final int points;
 
     public Punishment(UUID id, PunishmentType type, UUID player, String reason, UUID issuedBy, long issuedAt,

@@ -26,9 +26,11 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 
 import java.sql.SQLException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 public class PunishmentService {
@@ -204,7 +206,51 @@ public class PunishmentService {
                 .replace("{player}", draft.getPlayerName())
                 .replace("{reason}", warn.reason())
                 .replace("{points}", String.valueOf(warn.points())));
+        if (path.equals("UnwarnCommand.Successful")) liftUndone(staff, warn, draft.getPlayerName());
         if (!path.equals("UnwarnCommand.Fail")) openUnwarnMenu(staff, draft.getPlayer(), draft.getPlayerName(), draft.getPage());
+    }
+
+    // Lifts the automatic bans and mutes a removed warn led to, if the staff member could lift them with /unban or /unmute
+    private void liftUndone(Player staff, Punishment warn, String playerName) {
+        for (Punishment punishment : undoneBy(warn)) {
+            PunishmentType type = punishment.type();
+            if (!canLift(staff, type)) continue;
+            String command = type == PunishmentType.BAN ? "UnbanCommand" : "UnmuteCommand";
+            try {
+                Optional<Punishment> lifted = plugin.getPunishments().lift(punishment.id(), staff.getUniqueId(), "Warn removed");
+                if (!lifted.isPresent()) continue;
+                plugin.getDiscordBot().markPunishmentEnded(lifted.get());
+                // They can still have another one, like a ban from staff
+                if (!findActive(type, warn.player()).isPresent()) {
+                    staff.sendMessage(plugin.getMessageConfig().get(command + ".Successful").replace("{player}", playerName));
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+                staff.sendMessage(plugin.getMessageConfig().get(command + ".Fail").replace("{player}", playerName));
+            }
+        }
+    }
+
+    // Tells staff what else removing a warn does, for the confirm screen. Empty if nothing
+    public List<String> unwarnLines(Player staff, Punishment warn) {
+        return undoneBy(warn).stream().map(Punishment::type).distinct()
+                .map(type -> plugin.getMessageConfig().get(canLift(staff, type) ? "UnwarnCommand.AlsoLifts" : "UnwarnCommand.CantLift")
+                        .replace("{type}", type.key()))
+                .collect(Collectors.toList());
+    }
+
+    private List<Punishment> undoneBy(Punishment warn) {
+        try {
+            return WarnThreshold.undoneBy(warn, plugin.getPunishments().history(warn.player()));
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
+    // superreport.unban or superreport.unmute
+    private static boolean canLift(Player staff, PunishmentType type) {
+        return staff.hasPermission("superreport.un" + type.key());
     }
 
     // A player's UUID from their name. Players who have joined are found in the database first,
@@ -308,7 +354,7 @@ public class PunishmentService {
     private void applyThreshold(Punishment warn, WarnThreshold threshold) {
         String reason = plugin.getMessageConfig().get("WarnThreshold.Reason").replace("{points}", String.valueOf(threshold.points()));
         Punishment punishment = Punishment.issue(threshold.type(), warn.player(), reason, warn.issuedBy(),
-                threshold.expiresAt(), null, warn.server());
+                threshold.expiresAt(), null, warn.server(), threshold.points());
         // Read before a ban kicks them
         String name = PlayerUtils.GetUsername(warn.player());
         PunishResult result = punishPlayer(punishment);

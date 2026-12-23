@@ -60,6 +60,10 @@ public class MessagesConfig extends ConfigFile {
         config().set("UnwarnCommand.AlreadyRemoved", "{prefix}&c- That warn was already removed by someone else!");
         config().set("UnwarnCommand.Fail", "{prefix}&c- Couldn't load or remove warns for &6{player}&c! Check the console for errors.");
 
+        // On the confirm screen, when the warn got the player banned or muted automatically. {type} is ban or mute
+        config().set("UnwarnCommand.AlsoLifts", "&aThis also lifts their automatic {type}!");
+        config().set("UnwarnCommand.CantLift", "&cTheir automatic {type} stays, you can't use /un{type}.");
+
         // Sent to the staff member who resolved a report. {action} is banned, muted or warned, {duration} is "for 3 days" or "permanently" and is left out for warns
         config().set("Punishment.Applied", "{prefix}&a- &6{player} &ahas been {action} {duration} for &6{reason}&a! The report has been resolved.");
         config().set("Report.Dismissed", "{prefix}&a- The report against &6{player} &ahas been dismissed!");
