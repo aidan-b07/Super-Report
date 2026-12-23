@@ -40,4 +40,4 @@ Every server needs its own `ServerName`. It's saved with each report and punishm
 On startup each server marks its own players as offline, in case it didn't shut down cleanly. Using the same name on two servers would mark players on the other one as offline too.
 
 ## Discord on a network
-Each server posts only its own reports, bans and mutes. Turn the bot on for every server. They can share the same token and channels.
+Each server posts only its own reports, bans, mutes and warns. Turn the bot on for every server. They can share the same token and channels.

@@ -13,7 +13,7 @@
    | `config.yml` | Database, server name and the Discord bot. See [config.yml](configuration/config.md) |
    | `Messages.yml` | Every message. See [Messages.yml](configuration/messages.md) |
    | `ReportMenu.yml` | The `/report` menu. See [Menus](configuration/menus.md) |
-   | `Ban-Reasons.yml`, `Mute-Reasons.yml` | The ban and mute reason menus. See [Menus](configuration/menus.md) |
+   | `Ban-Reasons.yml`, `Mute-Reasons.yml`, `Warn-Reasons.yml` | The ban, mute and warn reason menus. See [Menus](configuration/menus.md) |
    | `database.db` | Your data, when using the built-in SQLite database |
 
 3. Change what you want, then run `/superreport reload` (or restart). Database changes need a restart.

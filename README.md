@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Player reports, bans and mutes through clean in-game menus, with a live Discord log for your staff team.
+  Player reports, bans, mutes and warns through clean in-game menus, with a live Discord log for your staff team.
 </p>
 
 <p align="center">
@@ -25,9 +25,10 @@
 - **Reporting in a couple of clicks.** `/report <player>` opens a menu of reasons, or `/report <player> <reason>` sends it straight away. Staff online are told immediately, and again when they join if reports are waiting.
 - **One place to review everything.** `/reports` lists open reports with each player's head, newest first. Open one to see both players' history, then punish or dismiss it.
 - **Bans and mutes without typing durations.** Pick ban or mute, a reason and a length (with presets for common ones) from menus. `/punish`, `/ban` and `/mute` use the same menus without a report.
-- **A Discord log that stays up to date.** Reports, bans and mutes are posted as embeds. When a report is dealt with, or a punishment is lifted or runs out, the original message updates to show it.
+- **Warns that add up.** `/warn` gives a player points based on the reason. Reach a set number and they're muted or banned automatically, and staff see it coming before they click. Points expire after 30 days by default, and `/unwarn` removes a warn early.
+- **A Discord log that stays up to date.** Reports, bans, mutes and warns are posted as embeds. When a report is dealt with, or a punishment is lifted or runs out, the original message updates to show it.
 - **Full history.** Nothing is deleted: every report and punishment is kept with who handled it and when.
-- **Networks supported.** Share one MySQL database between servers. Bans apply everywhere and players on other servers can be reported.
+- **Networks supported.** Share one MySQL database between servers. Bans and warn points apply everywhere, and players on other servers can be reported.
 - **Everything is configurable.** Messages, menus, reasons and every part of the Discord embeds.
 
 ## See it in action
@@ -64,6 +65,20 @@ Bans work the same way. Pick a reason and a length, and the player is kicked str
   <img src="docs/assets/showcase/ban-sequence.gif" width="720" alt="Banning a player from a report">
 </p>
 
+### Warning
+
+`/warn <player>` opens the warn reasons, each worth 1 to 3 points. The top item shows how many points the player already has. If a warn would also mute or ban them, the reason says so in red and you're asked to confirm first.
+
+By default, a player's active points lead to:
+
+| Points | Punishment |
+|---|---|
+| 4 | Muted for 1 hour |
+| 6 | Muted for 1 day |
+| 10 | Banned for 7 days |
+
+The player is told who warned them, why, and how many points they have. If they're offline, they see it when they next join. The reasons, points, punishments and expiry can all be changed in [`Warn-Reasons.yml`](docs/configuration/menus.md#warn-reasonsyml).
+
 ## Installation
 
 1. Download `SuperReport.jar` and put it in your server's `plugins` folder.
@@ -80,11 +95,13 @@ It works out of the box with a local SQLite database. To share data between serv
 |---|---|---|
 | `/report <player> [reason]` | Report a player. Without a reason, opens the reason menu | `superreport.report` |
 | `/reports` | Review open reports | `superreport.reports` |
-| `/punish <player>` | Ban or mute a player through the menus | `superreport.punish` |
+| `/punish <player>` | Ban, mute or warn a player through the menus | `superreport.punish` |
 | `/ban <player>`, `/tempban <player>` | Ban through the menus, starting at the reason | `superreport.punish` |
 | `/mute <player>`, `/tempmute <player>` | Mute through the menus, starting at the reason | `superreport.punish` |
+| `/warn <player>` | Warn through the menus, starting at the reason | `superreport.warn` |
 | `/unban <player>` | Lift a ban | `superreport.unban` |
 | `/unmute <player>` | Lift a mute | `superreport.unmute` |
+| `/unwarn <player>` | List a player's warns and pick ones to remove | `superreport.unwarn` |
 | `/superreport`, `/sr` | List the Super-Report commands you can use | `superreport.help` |
 | `/superreport reload`, `/sr reload` | Read every config file again and reconnect the Discord bot | `superreport.reload` |
 
@@ -96,9 +113,11 @@ It works out of the box with a local SQLite database. To share data between serv
 | `superreport.help` | Everyone | Use `/superreport` |
 | `superreport.reload` | Op | Use `/superreport reload` |
 | `superreport.reports` | Op | Use `/reports` |
-| `superreport.punish` | Op | Use `/punish`, `/ban` and `/mute` |
+| `superreport.punish` | Op | Use `/punish`, `/ban` and `/mute`. `/punish` can also warn |
+| `superreport.warn` | Op | Use `/warn`. Warns can still lead to an automatic mute or ban |
 | `superreport.unban` | Op | Use `/unban` |
 | `superreport.unmute` | Op | Use `/unmute` |
+| `superreport.unwarn` | Op | Use `/unwarn` |
 | `superreport.notifications` | Op | Get told about new reports, and how many are open on join |
 | `superreport.updates` | Op | Get told when a new version of Super-Report is out |
 | `superreport.banbypass` | Nobody | Can't be banned |
@@ -112,10 +131,11 @@ All files are in `plugins/SuperReport/`.
 | File | What's in it |
 |---|---|
 | `config.yml` | Database, server name and the Discord bot |
-| `Messages.yml` | Every chat message, the ban screen and the mute notice |
+| `Messages.yml` | Every chat message, the ban screen, the mute notice and the warn message |
 | `ReportMenu.yml` | The `/report` reason menu |
 | `Ban-Reasons.yml` | Reasons in the ban menu |
 | `Mute-Reasons.yml` | Reasons in the mute menu |
+| `Warn-Reasons.yml` | Reasons in the warn menu, their points, and the automatic punishments |
 
 Colour codes use `&`. If a setting the plugin needs is missing from one of these files, it's added back on the next start, and anything you've changed is left alone.
 
@@ -144,7 +164,7 @@ The tables are created automatically. Each server needs its own `ServerName`. It
 
 ## Discord bot
 
-Super-Report can post every report, ban and mute to Discord, and update those messages as things change.
+Super-Report can post every report, ban, mute and warn to Discord, and update those messages as things change.
 
 ### 1. Create the bot
 
@@ -170,7 +190,7 @@ Make sure it can see and send messages in the channels you want to use.
 1. In Discord, open **User Settings** → **Advanced** and turn on **Developer Mode**.
 2. Right-click each channel you want to use and click **Copy Channel ID**.
 
-Reports, bans and mutes can each go to their own channel, or all to the same one.
+Reports, bans, mutes and warns can each go to their own channel, or all to the same one.
 
 ### 4. Set it up in `config.yml`
 
@@ -186,6 +206,8 @@ DiscordBot:
   BanMessage:
     ChannelID: "123456789012345678"
   MuteMessage:
+    ChannelID: "123456789012345678"
+  WarnMessage:
     ChannelID: "123456789012345678"
 ```
 
