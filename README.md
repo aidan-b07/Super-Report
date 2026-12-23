@@ -79,6 +79,19 @@ By default, a player's active points lead to:
 
 The player is told who warned them, why, and how many points they have. If they're offline, they see it when they next join. The reasons, points, punishments and expiry can all be changed in [`Warn-Reasons.yml`](docs/configuration/menus.md#warn-reasonsyml).
 
+### Discord log
+
+Every report, ban, mute and warn is posted to your staff channel. The status updates on the original message when a report is handled or a punishment ends.
+
+<p align="center">
+  <img src="docs/assets/showcase/discord/discord-report.png" width="520" alt="Discord embed for a new report">
+</p>
+
+<p align="center">
+  <img src="docs/assets/showcase/discord/discord-mute.png" width="400" alt="Discord embed for a mute">
+  <img src="docs/assets/showcase/discord/discord-ban.png" width="400" alt="Discord embed for a ban">
+</p>
+
 ## Installation
 
 1. Download `SuperReport.jar` and put it in your server's `plugins` folder.
