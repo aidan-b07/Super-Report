@@ -64,7 +64,7 @@ public class Main extends JavaPlugin {
         registerListeners();
         registerCommands();
 
-        // Other servers sharing the database can ban players here too
+        // Other servers sharing the database can ban or warn players here too
         if(getConfig().getBoolean("MySQL.MySqlEnabled")) br = new BanRunnable();
         db = new DiscordBot();
         if (getConfig().getBoolean("CheckForUpdates", true)) {
@@ -206,6 +206,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new BanOnJoin(), this);
         getServer().getPluginManager().registerEvents(new MuteOnTalk(), this);
         getServer().getPluginManager().registerEvents(new ReportsOnJoin(), this);
+        getServer().getPluginManager().registerEvents(new WarnsOnJoin(), this);
         getServer().getPluginManager().registerEvents(pipelineManager, this);
     }
     private void registerCommands() {

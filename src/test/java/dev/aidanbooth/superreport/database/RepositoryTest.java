@@ -284,6 +284,28 @@ class RepositoryTest {
     }
 
     @Test
+    void missedWarnsAreShownOnce() throws SQLException {
+        long now = System.currentTimeMillis();
+        Punishment missed = Punishment.issue(PunishmentType.WARN, bob, "Spamming", staff, now + 60000, null, "lobby", 1);
+        Punishment removed = Punishment.issue(PunishmentType.WARN, bob, "Griefing", staff, null, null, "lobby", 3);
+        punishments.add(missed);
+        punishments.add(removed);
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Old", staff, now - 1000, null, "lobby", 1));
+        punishments.add(Punishment.issue(PunishmentType.WARN, alice, "Spamming", staff, null, null, "lobby", 1));
+        punishments.add(Punishment.issue(PunishmentType.MUTE, bob, "Spamming", staff, null, null, "lobby"));
+        punishments.lift(removed.id(), staff, null);
+
+        List<Punishment> found = punishments.findUnnotified(PunishmentType.WARN, bob);
+        assertEquals(1, found.size());
+        assertEquals(missed.id(), found.get(0).id());
+
+        // Two checks can find the same warn, but only the first gets to show it
+        assertTrue(punishments.markNotified(missed.id()));
+        assertFalse(punishments.markNotified(missed.id()));
+        assertTrue(punishments.findUnnotified(PunishmentType.WARN, bob).isEmpty());
+    }
+
+    @Test
     void newBansAreNotifiedOnce() throws SQLException {
         Punishment ban = Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, null, null, "lobby");
         punishments.add(ban);

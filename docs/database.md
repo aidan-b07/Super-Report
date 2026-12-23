@@ -54,7 +54,7 @@ One row per player who has joined any server sharing the database.
 | `lift_reason` | `VARCHAR(255)` | Why it was lifted, if a reason was given |
 | `report_id` | `VARCHAR(36)` | The report it came from. Empty for `/punish` |
 | `server` | `VARCHAR(64)` | The `ServerName` it was issued on |
-| `notified` | `BOOLEAN` | Whether the other servers have acted on it yet |
+| `notified` | `BOOLEAN` | For bans, whether the other servers have acted on it yet. For warns, whether the player has seen it |
 | `points` | `INT` | How many points a warn is worth. `0` for bans and mutes |
 
 A punishment is **active** while `lifted_at` is empty and `expires_at` is either empty or in the future.

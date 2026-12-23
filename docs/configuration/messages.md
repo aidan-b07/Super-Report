@@ -101,7 +101,7 @@ These are lists: each entry is one line.
 | `PermanentBanMessage` | `{banner}`, `{reason}` | On the kick screen of a permanently banned player |
 | `TemporaryMuteMessage` | `{muter}`, `{reason}`, `{time}` | To a temporarily muted player who tries to chat |
 | `PermanentMuteMessage` | `{muter}`, `{reason}` | To a permanently muted player who tries to chat |
-| `WarnMessage` | `{warner}`, `{reason}` | To a player when they're warned, if they're online on that server |
+| `WarnMessage` | `{warner}`, `{reason}` | To a player when they're warned. If they're offline, it's shown when they next join, unless the warn has expired or been removed by then |
 
 `{banner}`, `{muter}` and `{warner}` show `Console` for punishments given from the console.
 

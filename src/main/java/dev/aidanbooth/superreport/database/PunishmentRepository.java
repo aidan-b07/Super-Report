@@ -97,8 +97,17 @@ public final class PunishmentRepository {
                 PunishmentRepository::map, type.name(), false, System.currentTimeMillis());
     }
 
-    public void markNotified(UUID id) throws SQLException {
-        database.update("UPDATE " + Tables.PUNISHMENTS + " SET `notified` = ? WHERE `id` = ?", true, id.toString());
+    // The same for one player, oldest first
+    public List<Punishment> findUnnotified(PunishmentType type, UUID player) throws SQLException {
+        return database.query("SELECT * FROM " + Tables.PUNISHMENTS + " WHERE `player` = ? AND `type` = ? AND `notified` = ? AND " + ACTIVE
+                        + " ORDER BY `issued_at`",
+                PunishmentRepository::map, player.toString(), type.name(), false, System.currentTimeMillis());
+    }
+
+    // False if it was already marked, so only one caller ever gets true
+    public boolean markNotified(UUID id) throws SQLException {
+        return database.update("UPDATE " + Tables.PUNISHMENTS + " SET `notified` = ? WHERE `id` = ? AND `notified` = ?",
+                true, id.toString(), false) > 0;
     }
 
     // Debug only: deletes every punishment

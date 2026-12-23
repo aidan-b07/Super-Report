@@ -254,10 +254,25 @@ public class PunishmentService {
         e.getPlayer().sendMessage(getMuteMessage(punishment));
     }
 
-    // Only reaches players on this server
-    private void sendWarnMessage(Punishment warn) {
+    // Shows a warn if the player is on this server. If not, it's shown when they next join, or by BanRunnable on their server
+    public void sendWarnMessage(Punishment warn) {
         Player player = Bukkit.getPlayer(warn.player());
-        if (player != null) player.sendMessage(getWarnMessage(warn));
+        if (player == null) return;
+        try {
+            // Marked first, so checks finding the same warn can't show it twice
+            if (plugin.getPunishments().markNotified(warn.id())) player.sendMessage(getWarnMessage(warn));
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Warns a player got while they were offline
+    public void sendMissedWarns(Player player) {
+        try {
+            plugin.getPunishments().findUnnotified(PunishmentType.WARN, player.getUniqueId()).forEach(this::sendWarnMessage);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
     // The ban or mute a warn worth this many points would also get the player, if any
