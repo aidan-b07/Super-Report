@@ -69,6 +69,10 @@ Bans work the same way. Pick a reason and a length, and the player is kicked str
 
 `/warn <player>` opens the warn reasons, each worth 1 to 3 points. The top item shows how many points the player already has. If a warn would also mute or ban them, the reason says so in red and you're asked to confirm first.
 
+<p align="center">
+  <img src="docs/assets/showcase/warn-menu.gif" width="720" alt="Warning a player, which also mutes them">
+</p>
+
 By default, a player's active points lead to:
 
 | Points | Punishment |
@@ -78,6 +82,12 @@ By default, a player's active points lead to:
 | 10 | Banned for 7 days |
 
 The player is told who warned them, why, and how many points they have. If they're offline, they see it when they next join. The reasons, points, punishments and expiry can all be changed in [`Warn-Reasons.yml`](docs/configuration/menus.md#warn-reasonsyml).
+
+`/unwarn <player>` lists a player's warns so you can remove one. If that warn caused an automatic mute or ban, it's lifted too.
+
+<p align="center">
+  <img src="docs/assets/showcase/unwarn-menu.gif" width="720" alt="Removing a warn, which also unmutes the player">
+</p>
 
 ### Discord log
 
@@ -90,6 +100,10 @@ Every report, ban, mute and warn is posted to your staff channel. The status upd
 <p align="center">
   <img src="docs/assets/showcase/discord/discord-mute.png" width="400" alt="Discord embed for a mute">
   <img src="docs/assets/showcase/discord/discord-ban.png" width="400" alt="Discord embed for a ban">
+</p>
+
+<p align="center">
+  <img src="docs/assets/showcase/discord/discord-warn.png" width="320" alt="Discord embed for a warn, with its points">
 </p>
 
 ## Installation
