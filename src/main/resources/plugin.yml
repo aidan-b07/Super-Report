@@ -2,7 +2,7 @@ name: SuperReport
 author: Superbility
 version: ${project.version}
 main: dev.aidanbooth.superreport.Main
-description: Player reports, bans and mutes through menus, with a Discord log for staff
+description: Player reports, bans, mutes and warns through menus, with a Discord log for staff
 # Tells 1.13+ servers the plugin uses the modern material names (XMaterial handles older versions), so they skip legacy mode. Older servers ignore it
 api-version: '1.13'
 commands:

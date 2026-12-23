@@ -1,6 +1,6 @@
 # Discord bot
 
-Super-Report can post every report, ban and mute to Discord, and keeps each message up to date: when a report is dealt with, or a punishment is lifted or runs out, the original message changes to show it.
+Super-Report can post every report, ban, mute and warn to Discord, and keeps each message up to date: when a report is dealt with, or a punishment is lifted or runs out, the original message changes to show it.
 
 ## Setting it up
 

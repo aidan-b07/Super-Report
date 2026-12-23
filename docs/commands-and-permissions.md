@@ -67,5 +67,5 @@ The database connection isn't changed by a reload. If the `MySQL` settings chang
 | `superreport.warnbypass` | Nobody | Can't be warned |
 
 ### Bypass permissions
-- Staff trying to ban or mute someone with a bypass permission are told it can't be done. If it came from a report, the report stays open.
-- Bukkit can only check permissions for online players, so a ban or mute given while the player is offline still goes through. When they join, a mute still won't apply to someone with `superreport.mutebypass`.
+- Staff trying to ban, mute or warn someone with a bypass permission are told it can't be done. If it came from a report, the report stays open.
+- Bukkit can only check permissions for online players, so a ban, mute or warn given while the player is offline still goes through. When they join, a mute still won't apply to someone with `superreport.mutebypass`.
