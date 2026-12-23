@@ -56,6 +56,9 @@ public class MessagesConfig extends ConfigFile {
         config().set("UnmuteCommand.Successful", "{prefix}&a- &6{player} &ahas been unmuted!");
         config().set("UnmuteCommand.PlayerNotMuted", "{prefix}&c- &6{player} &cisn't muted!");
         config().set("UnmuteCommand.Fail", "{prefix}&c- Couldn't unmute &6{player}&c! Check the console for errors.");
+        config().set("UnwarnCommand.Successful", "{prefix}&a- Removed &6{player}&a's warn for &6{reason}&a!");
+        config().set("UnwarnCommand.AlreadyRemoved", "{prefix}&c- That warn was already removed by someone else!");
+        config().set("UnwarnCommand.Fail", "{prefix}&c- Couldn't load or remove warns for &6{player}&c! Check the console for errors.");
 
         // Sent to the staff member who resolved a report. {action} is banned, muted or warned, {duration} is "for 3 days" or "permanently" and is left out for warns
         config().set("Punishment.Applied", "{prefix}&a- &6{player} &ahas been {action} {duration} for &6{reason}&a! The report has been resolved.");

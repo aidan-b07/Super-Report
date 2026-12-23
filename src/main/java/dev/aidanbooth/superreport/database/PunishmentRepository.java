@@ -69,6 +69,14 @@ public final class PunishmentRepository {
         });
     }
 
+    // Lifts one punishment, even if it has already run out. Empty if it's gone or someone else lifted it first
+    public Optional<Punishment> lift(UUID id, UUID liftedBy, String reason) throws SQLException {
+        int lifted = database.update("UPDATE " + Tables.PUNISHMENTS
+                        + " SET `lifted_by` = ?, `lifted_at` = ?, `lift_reason` = ? WHERE `id` = ? AND `lifted_at` IS NULL",
+                liftedBy.toString(), System.currentTimeMillis(), reason, id.toString());
+        return lifted == 0 ? Optional.empty() : find(id);
+    }
+
     // Every punishment a player has had, newest first
     public List<Punishment> history(UUID player) throws SQLException {
         return database.query("SELECT * FROM " + Tables.PUNISHMENTS + " WHERE `player` = ? ORDER BY `issued_at` DESC",

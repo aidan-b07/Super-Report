@@ -7,12 +7,15 @@ import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.database.model.Report;
 import dev.aidanbooth.superreport.pipeline.Pipeline;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
+import dev.aidanbooth.superreport.pipeline.data.UnwarnDraft;
 import dev.aidanbooth.superreport.pipeline.data.WarnThreshold;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.ConfirmWarnStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.DurationStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.PunishTypeStep;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.steps.ReasonStep;
 import dev.aidanbooth.superreport.pipeline.data.ReportDraft;
+import dev.aidanbooth.superreport.pipeline.unwarnPipeline.ConfirmUnwarnStep;
+import dev.aidanbooth.superreport.pipeline.unwarnPipeline.WarnListStep;
 import dev.aidanbooth.superreport.utils.ErrorCodes;
 import dev.aidanbooth.superreport.utils.GetDuration;
 import dev.aidanbooth.superreport.utils.PlayerUtils;
@@ -40,6 +43,8 @@ public class PunishmentService {
             new PunishTypeStep(), new ReasonStep(), new DurationStep(), new ConfirmWarnStep());
     private final Pipeline<PunishmentDraft> typedPunishPipeline = new Pipeline<>(this::punishFromMenu,
             new ReasonStep(), new DurationStep(), new ConfirmWarnStep());
+    private final Pipeline<UnwarnDraft> unwarnPipeline = new Pipeline<>(this::unwarn,
+            new WarnListStep(), new ConfirmUnwarnStep());
 
     public PunishmentService() {
        loadMessages();
@@ -163,6 +168,41 @@ public class PunishmentService {
         }
         for (Punishment punishment : lifted) plugin.getDiscordBot().markPunishmentEnded(punishment);
         return lifted.isEmpty() ? LiftResult.NOT_PUNISHED : LiftResult.LIFTED;
+    }
+
+    // Lists a player's warns for /unwarn. Page is kept when it reopens after removing one
+    public void openUnwarnMenu(Player staff, UUID target, String targetName, int page) {
+        List<Punishment> warns;
+        try {
+            warns = plugin.getPunishments().history(target);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            staff.sendMessage(plugin.getMessageConfig().get("UnwarnCommand.Fail").replace("{player}", targetName));
+            return;
+        }
+        warns.removeIf(punishment -> punishment.type() != PunishmentType.WARN);
+        plugin.getPipelineManager().start(staff, unwarnPipeline, new UnwarnDraft(staff.getUniqueId(), target, targetName, warns, page));
+    }
+
+    // The end of the /unwarn menus. Opens the list again, so several can be removed in a row
+    private void unwarn(UnwarnDraft draft) {
+        Punishment warn = draft.getSelected();
+        String path;
+        try {
+            Optional<Punishment> lifted = plugin.getPunishments().lift(warn.id(), draft.getStaff(), null);
+            lifted.ifPresent(plugin.getDiscordBot()::markPunishmentEnded);
+            path = lifted.isPresent() ? "UnwarnCommand.Successful" : "UnwarnCommand.AlreadyRemoved";
+        } catch (SQLException e) {
+            e.printStackTrace();
+            path = "UnwarnCommand.Fail";
+        }
+        Player staff = Bukkit.getPlayer(draft.getStaff());
+        if (staff == null) return;
+        staff.sendMessage(plugin.getMessageConfig().get(path)
+                .replace("{player}", draft.getPlayerName())
+                .replace("{reason}", warn.reason())
+                .replace("{points}", String.valueOf(warn.points())));
+        if (!path.equals("UnwarnCommand.Fail")) openUnwarnMenu(staff, draft.getPlayer(), draft.getPlayerName(), draft.getPage());
     }
 
     // A player's UUID from their name. Players who have joined are found in the database first,

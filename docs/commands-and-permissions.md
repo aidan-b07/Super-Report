@@ -13,6 +13,7 @@
 | `/warn <player>` | Opens the warn reasons | `superreport.warn` |
 | `/unban <player>` | Lifts a ban | `superreport.unban` |
 | `/unmute <player>` | Lifts a mute | `superreport.unmute` |
+| `/unwarn <player>` | Lists the player's warns, to pick one to remove | `superreport.unwarn` |
 | `/superreport`, `/sr` | Lists the Super-Report commands you can use | `superreport.help` |
 | `/superreport reload`, `/sr reload` | Reads every config file again | `superreport.reload` |
 
@@ -39,6 +40,8 @@ Every punishment goes through the same menus: ban, mute or warn, a reason from [
 ### Lifting
 `/unban` and `/unmute` lift the punishment early. It stays in the player's history, marked as lifted. A punishment that has already run out counts as not banned or not muted.
 
+`/unwarn` lists every warn a player has had, newest first. Click one and confirm to remove it, then the list opens again so you can remove more. Its points stop counting straight away, and it stays in the list marked as removed. A mute or ban the warn already triggered stays in place, so use `/unmute` or `/unban` for that.
+
 ### Reloading
 `/superreport reload` reads `config.yml`, `Messages.yml` and the four menu files again, and reconnects the Discord bot with its new settings. Menus already open keep showing what they opened with until they're reopened.
 
@@ -56,6 +59,7 @@ The database connection isn't changed by a reload. If the `MySQL` settings chang
 | `superreport.warn` | Op | Use `/warn`. A warn can still ban or mute a player automatically if it takes them to a threshold in `Warn-Reasons.yml` |
 | `superreport.unban` | Op | Use `/unban` |
 | `superreport.unmute` | Op | Use `/unmute` |
+| `superreport.unwarn` | Op | Use `/unwarn` |
 | `superreport.notifications` | Op | Be told about each new report, and how many are open when joining |
 | `superreport.updates` | Op | Be told when a new version of Super-Report is out |
 | `superreport.banbypass` | Nobody | Can't be banned |

@@ -21,6 +21,10 @@ commands:
     description: Lift a player's mute
     usage: /<command> <player>
     permission: superreport.unmute
+  unwarn:
+    description: Remove a player's warns
+    usage: /<command> <player>
+    permission: superreport.unwarn
   superreport:
     description: Show the Super-Report commands you can use
     usage: /<command> [help|reload]
@@ -58,6 +62,9 @@ permissions:
     default: op
   superreport.unmute:
     description: Allows use of the '/unmute' command. Typically used by admins
+    default: op
+  superreport.unwarn:
+    description: Allows use of the '/unwarn' command. Typically used by admins
     default: op
   superreport.punish:
     description: Allows use of the '/punish' command. Typically used by admins

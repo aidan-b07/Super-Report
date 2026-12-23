@@ -5,6 +5,7 @@ import dev.aidanbooth.superreport.pipeline.PipelineStep;
 import dev.aidanbooth.superreport.pipeline.PipelineStepResult;
 import dev.aidanbooth.superreport.pipeline.data.PunishmentDraft;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.inventories.ReportListInventory;
+import dev.aidanbooth.superreport.pipeline.shared.ListMenu;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -25,18 +26,15 @@ public class GetReportStep implements PipelineStep<PunishmentDraft> {
         List<Report> reports = data.getShownReports();
         int slot = event.getSlot();
 
-        if (slot == ReportListInventory.CLOSE) return PipelineStepResult.CANCEL;
-        if (slot == ReportListInventory.PREVIOUS_PAGE && data.getPage() > 0) {
-            data.setPage(data.getPage() - 1);
-            return PipelineStepResult.REFRESH;
-        }
-        if (slot == ReportListInventory.NEXT_PAGE && data.getPage() + 1 < ReportListInventory.pages(reports)) {
-            data.setPage(data.getPage() + 1);
+        if (slot == ListMenu.CLOSE) return PipelineStepResult.CANCEL;
+        int page = ListMenu.pageAfterClick(slot, data.getPage(), reports.size());
+        if (page != data.getPage()) {
+            data.setPage(page);
             return PipelineStepResult.REFRESH;
         }
 
-        int index = data.getPage() * ReportListInventory.PER_PAGE + slot;
-        if (slot >= ReportListInventory.PER_PAGE || index >= reports.size()) return PipelineStepResult.STAY;
+        int index = ListMenu.entryAt(slot, page, reports.size());
+        if (index < 0) return PipelineStepResult.STAY;
 
         Report report = reports.get(index);
         if (!report.id().equals(data.getReportId())) {

@@ -78,7 +78,7 @@ For when a warn takes a player to one of the `Thresholds` in `Warn-Reasons.yml`.
 | `WarnThreshold.Applied` | `{player}`, `{points}`, `{action}`, `{duration}` | Sent to the staff member when the player is banned or muted |
 | `WarnThreshold.Error` | `{player}`, `{points}`, `{action}` | Sent to the staff member when the ban or mute couldn't be saved. The warn still was |
 
-## /unban and /unmute
+## /unban, /unmute and /unwarn
 
 | Key | Placeholders | When it's sent |
 |---|---|---|
@@ -88,6 +88,9 @@ For when a warn takes a player to one of the `Thresholds` in `Warn-Reasons.yml`.
 | `UnmuteCommand.Successful` | `{player}` | The mute was lifted |
 | `UnmuteCommand.PlayerNotMuted` | `{player}` | The player isn't muted |
 | `UnmuteCommand.Fail` | `{player}` | The mute couldn't be lifted |
+| `UnwarnCommand.Successful` | `{player}`, `{reason}`, `{points}` | The warn was removed |
+| `UnwarnCommand.AlreadyRemoved` | `{player}`, `{reason}`, `{points}` | Someone else removed the warn while the menu was open |
+| `UnwarnCommand.Fail` | `{player}` | The warns couldn't be loaded, or the warn couldn't be removed |
 
 ## Ban screen, mute notice and warn message
 These are lists: each entry is one line.

@@ -234,6 +234,28 @@ class RepositoryTest {
     }
 
     @Test
+    void liftingOneWarnLeavesTheRest() throws SQLException {
+        Punishment spam = Punishment.issue(PunishmentType.WARN, bob, "Spamming", staff, null, null, "lobby", 1);
+        Punishment grief = Punishment.issue(PunishmentType.WARN, bob, "Griefing", staff, null, null, "lobby", 3);
+        Punishment expired = Punishment.issue(PunishmentType.WARN, bob, "Old", staff, System.currentTimeMillis() - 1000, null, "lobby", 2);
+        punishments.add(spam);
+        punishments.add(grief);
+        punishments.add(expired);
+
+        Punishment lifted = punishments.lift(grief.id(), alice, null).get();
+        assertTrue(lifted.isLifted());
+        assertEquals(alice, lifted.liftedBy());
+        assertEquals(1, punishments.activePoints(bob));
+        assertFalse(punishments.find(spam.id()).get().isLifted());
+        assertEquals(3, punishments.history(bob).size());
+
+        // Someone else got there first, so who removed it doesn't change
+        assertFalse(punishments.lift(grief.id(), staff, null).isPresent());
+        assertEquals(alice, punishments.find(grief.id()).get().liftedBy());
+        assertTrue(punishments.lift(expired.id(), alice, null).isPresent());
+    }
+
+    @Test
     void punishmentsHaveNoPointsUnlessGiven() throws SQLException {
         Punishment ban = Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, null, null, "lobby");
         punishments.add(ban);

@@ -4,6 +4,7 @@ import dev.aidanbooth.superreport.commands.PunishCommand;
 import dev.aidanbooth.superreport.commands.SuperReportCommand;
 import dev.aidanbooth.superreport.commands.redeem.UnbanCommand;
 import dev.aidanbooth.superreport.commands.redeem.UnmuteCommand;
+import dev.aidanbooth.superreport.commands.redeem.UnwarnCommand;
 import dev.aidanbooth.superreport.commands.reports.ReportsCommand;
 import dev.aidanbooth.superreport.configs.*;
 import dev.aidanbooth.superreport.database.model.PunishmentType;
@@ -212,6 +213,7 @@ public class Main extends JavaPlugin {
         getCommand("reports").setExecutor(new ReportsCommand());
         getCommand("unban").setExecutor(new UnbanCommand());
         getCommand("unmute").setExecutor(new UnmuteCommand());
+        getCommand("unwarn").setExecutor(new UnwarnCommand());
         getCommand("punish").setExecutor(new PunishCommand());
         // Its own command rather than an alias, so staff can be allowed to warn but not ban or mute
         getCommand("warn").setExecutor(new PunishCommand());
