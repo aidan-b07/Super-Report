@@ -14,8 +14,8 @@ Put `{prefix}` anywhere in a chat message to insert this. Changing `Prefix` upda
 
 ## Placeholders
 Each message can use the placeholders listed next to it. In the messages below:
-- `{action}` is `banned` or `muted`
-- `{duration}` is e.g. `for 3 days` or `permanently`
+- `{action}` is `banned`, `muted` or `warned`
+- `{duration}` is e.g. `for 3 days` or `permanently`. It's left out for warns
 - `{time}` is the time left, e.g. `2 days, 4 hours, 30 minutes`
 
 ## General
@@ -57,7 +57,7 @@ Sent to the staff member who closed the report.
 | `Punishment.Bypassed` | `{player}`, `{action}` | The player has the bypass permission. The report stays open |
 | `Punishment.Error` | | The punishment couldn't be saved. The report stays open |
 
-## /punish, /ban and /mute
+## /punish, /ban, /mute and /warn
 
 | Key | Placeholders | When it's sent |
 |---|---|---|
@@ -68,7 +68,17 @@ Sent to the staff member who closed the report.
 | `PunishCommand.Bypassed` | `{player}`, `{action}` | The player has the bypass permission |
 | `PunishCommand.Error` | | The punishment couldn't be saved |
 
-## /unban and /unmute
+## Warn thresholds
+For when a warn takes a player to one of the `Thresholds` in `Warn-Reasons.yml`.
+
+| Key | Placeholders | When it's used |
+|---|---|---|
+| `WarnThreshold.Reason` | `{points}` | The reason saved on the ban or mute, shown to the player and in Discord |
+| `WarnThreshold.MenuLine` | `{player}`, `{action}`, `{duration}` | Shown in the warn menu and on the confirm screen, when a warn would also get the player banned or muted |
+| `WarnThreshold.Applied` | `{player}`, `{points}`, `{action}`, `{duration}` | Sent to the staff member when the player is banned or muted |
+| `WarnThreshold.Error` | `{player}`, `{points}`, `{action}` | Sent to the staff member when the ban or mute couldn't be saved. The warn still was |
+
+## /unban, /unmute and /unwarn
 
 | Key | Placeholders | When it's sent |
 |---|---|---|
@@ -78,8 +88,15 @@ Sent to the staff member who closed the report.
 | `UnmuteCommand.Successful` | `{player}` | The mute was lifted |
 | `UnmuteCommand.PlayerNotMuted` | `{player}` | The player isn't muted |
 | `UnmuteCommand.Fail` | `{player}` | The mute couldn't be lifted |
+| `UnwarnCommand.Successful` | `{player}`, `{reason}`, `{points}` | The warn was removed |
+| `UnwarnCommand.AlreadyRemoved` | `{player}`, `{reason}`, `{points}` | Someone else removed the warn while the menu was open |
+| `UnwarnCommand.AlsoLifts` | `{type}` (`ban` or `mute`) | Shown on the confirm screen when removing the warn also lifts an automatic ban or mute |
+| `UnwarnCommand.CantLift` | `{type}` | Shown there instead when the staff member can't use `/unban` or `/unmute`, so it stays |
+| `UnwarnCommand.Fail` | `{player}` | The warns couldn't be loaded, or the warn couldn't be removed |
 
-## Ban screen and mute notice
+An automatic ban or mute lifted by `/unwarn` uses the `UnbanCommand` or `UnmuteCommand` messages.
+
+## Ban screen, mute notice and warn message
 These are lists: each entry is one line.
 
 | Key | Placeholders | Shown |
@@ -88,7 +105,8 @@ These are lists: each entry is one line.
 | `PermanentBanMessage` | `{banner}`, `{reason}` | On the kick screen of a permanently banned player |
 | `TemporaryMuteMessage` | `{muter}`, `{reason}`, `{time}` | To a temporarily muted player who tries to chat |
 | `PermanentMuteMessage` | `{muter}`, `{reason}` | To a permanently muted player who tries to chat |
+| `WarnMessage` | `{warner}`, `{reason}`, `{points}`, `{total}` | To a player when they're warned. `{points}` is what this warn is worth and `{total}` is all their active points. If they're offline, it's shown when they next join, unless the warn has expired or been removed by then |
 
-`{banner}` and `{muter}` show `Console` for punishments given from the console.
+`{banner}`, `{muter}` and `{warner}` show `Console` for punishments given from the console.
 
 To tell players where to appeal, add a line with your server's Discord or website to any of these.

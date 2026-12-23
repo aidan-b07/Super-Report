@@ -59,6 +59,34 @@ class RepositoryTest {
     }
 
     @Test
+    void upgradingFromVersion1KeepsPunishmentsWithNoPoints() throws SQLException {
+        // Put the table back to how 2.0 and 2.1 had it
+        database.execute("ALTER TABLE " + Tables.PUNISHMENTS + " DROP COLUMN `points`");
+        database.update("UPDATE " + Tables.SCHEMA + " SET `version` = 1");
+        UUID id = UUID.randomUUID();
+        database.update("INSERT INTO " + Tables.PUNISHMENTS
+                        + " (`id`, `type`, `player`, `reason`, `issued_by`, `issued_at`, `server`, `notified`)"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                id.toString(), "BAN", bob.toString(), "Hacking", staff.toString(), 1000L, "lobby", true);
+
+        database.close();
+        database.connect();
+        Punishment old = punishments.find(id).get();
+        assertEquals("Hacking", old.reason());
+        assertEquals(0, old.points());
+    }
+
+    @Test
+    void migrationsCanRunAgainAfterBeingCutOff() throws SQLException {
+        // Everything was added, but the server was killed before the version was saved
+        database.update("UPDATE " + Tables.SCHEMA + " SET `version` = 0");
+        database.close();
+        database.connect();
+        int version = database.queryFirst("SELECT `version` FROM " + Tables.SCHEMA, row -> row.getInt(1)).orElse(-1);
+        assertEquals(Migrations.latest(), version);
+    }
+
+    @Test
     void joinAddsThenUpdatesAPlayer() throws SQLException {
         players.recordJoin(alice, "Alice", "1.2.3.4", "lobby");
         PlayerData first = players.find(alice).get();
@@ -129,7 +157,7 @@ class RepositoryTest {
     void activePunishmentsIgnoreExpiredAndLiftedOnes() throws SQLException {
         long now = System.currentTimeMillis();
         Punishment expired = new Punishment(UUID.randomUUID(), PunishmentType.BAN, bob, "Old", staff, now - 20000,
-                now - 10000, null, null, null, null, "lobby");
+                now - 10000, null, null, null, null, "lobby", 0);
         punishments.add(expired);
         assertFalse(punishments.findActive(PunishmentType.BAN, bob).isPresent());
 
@@ -174,6 +202,67 @@ class RepositoryTest {
     }
 
     @Test
+    void warnsKeepTheirPoints() throws SQLException {
+        Punishment warn = Punishment.issue(PunishmentType.WARN, bob, "Advertising", staff, null, null, "lobby", 2);
+        punishments.add(warn);
+        assertEquals(2, punishments.find(warn.id()).get().points());
+
+        // Lifting a warn doesn't wipe what it was worth
+        List<Punishment> lifted = punishments.liftActive(PunishmentType.WARN, bob, alice, null);
+        assertEquals(1, lifted.size());
+        assertEquals(2, lifted.get(0).points());
+        assertEquals(2, punishments.find(warn.id()).get().points());
+    }
+
+    @Test
+    void activePointsOnlyCountWarnsStillInForce() throws SQLException {
+        long now = System.currentTimeMillis();
+        assertEquals(0, punishments.activePoints(bob));
+
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Spamming", staff, now + 60000, null, "lobby", 1));
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Griefing", staff, null, null, "survival", 3));
+        assertEquals(4, punishments.activePoints(bob));
+
+        // Expired, given to someone else, or not a warn
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Old", staff, now - 1000, null, "lobby", 3));
+        punishments.add(Punishment.issue(PunishmentType.WARN, alice, "Spamming", staff, null, null, "lobby", 2));
+        punishments.add(Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, null, null, "lobby", 5));
+        assertEquals(4, punishments.activePoints(bob));
+
+        punishments.liftActive(PunishmentType.WARN, bob, staff, null);
+        assertEquals(0, punishments.activePoints(bob));
+    }
+
+    @Test
+    void liftingOneWarnLeavesTheRest() throws SQLException {
+        Punishment spam = Punishment.issue(PunishmentType.WARN, bob, "Spamming", staff, null, null, "lobby", 1);
+        Punishment grief = Punishment.issue(PunishmentType.WARN, bob, "Griefing", staff, null, null, "lobby", 3);
+        Punishment expired = Punishment.issue(PunishmentType.WARN, bob, "Old", staff, System.currentTimeMillis() - 1000, null, "lobby", 2);
+        punishments.add(spam);
+        punishments.add(grief);
+        punishments.add(expired);
+
+        Punishment lifted = punishments.lift(grief.id(), alice, null).get();
+        assertTrue(lifted.isLifted());
+        assertEquals(alice, lifted.liftedBy());
+        assertEquals(1, punishments.activePoints(bob));
+        assertFalse(punishments.find(spam.id()).get().isLifted());
+        assertEquals(3, punishments.history(bob).size());
+
+        // Someone else got there first, so who removed it doesn't change
+        assertFalse(punishments.lift(grief.id(), staff, null).isPresent());
+        assertEquals(alice, punishments.find(grief.id()).get().liftedBy());
+        assertTrue(punishments.lift(expired.id(), alice, null).isPresent());
+    }
+
+    @Test
+    void punishmentsHaveNoPointsUnlessGiven() throws SQLException {
+        Punishment ban = Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, null, null, "lobby");
+        punishments.add(ban);
+        assertEquals(0, punishments.find(ban.id()).get().points());
+    }
+
+    @Test
     void findsExpiredPunishmentsStillShownOnDiscord() throws SQLException {
         long now = System.currentTimeMillis();
         Punishment expired = Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, now - 1000, null, "lobby");
@@ -195,6 +284,28 @@ class RepositoryTest {
     }
 
     @Test
+    void missedWarnsAreShownOnce() throws SQLException {
+        long now = System.currentTimeMillis();
+        Punishment missed = Punishment.issue(PunishmentType.WARN, bob, "Spamming", staff, now + 60000, null, "lobby", 1);
+        Punishment removed = Punishment.issue(PunishmentType.WARN, bob, "Griefing", staff, null, null, "lobby", 3);
+        punishments.add(missed);
+        punishments.add(removed);
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Old", staff, now - 1000, null, "lobby", 1));
+        punishments.add(Punishment.issue(PunishmentType.WARN, alice, "Spamming", staff, null, null, "lobby", 1));
+        punishments.add(Punishment.issue(PunishmentType.MUTE, bob, "Spamming", staff, null, null, "lobby"));
+        punishments.lift(removed.id(), staff, null);
+
+        List<Punishment> found = punishments.findUnnotified(PunishmentType.WARN, bob);
+        assertEquals(1, found.size());
+        assertEquals(missed.id(), found.get(0).id());
+
+        // Two checks can find the same warn, but only the first gets to show it
+        assertTrue(punishments.markNotified(missed.id()));
+        assertFalse(punishments.markNotified(missed.id()));
+        assertTrue(punishments.findUnnotified(PunishmentType.WARN, bob).isEmpty());
+    }
+
+    @Test
     void newBansAreNotifiedOnce() throws SQLException {
         Punishment ban = Punishment.issue(PunishmentType.BAN, bob, "Hacking", staff, null, null, "lobby");
         punishments.add(ban);
@@ -211,11 +322,16 @@ class RepositoryTest {
         punishments.add(Punishment.issue(PunishmentType.MUTE, bob, "Spamming", staff, null, null, "lobby"));
         punishments.add(Punishment.issue(PunishmentType.MUTE, bob, "Spamming", staff, null, null, "lobby"));
 
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Spamming", staff, null, null, "lobby", 1));
+        // Like bans and mutes, ones that ran out still count
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Old", staff, System.currentTimeMillis() - 1000, null, "lobby", 3));
+
         PlayerStats stats = players.stats(bob);
         assertEquals(2, stats.timesReported());
         assertEquals(0, stats.reportsSent());
         assertEquals(1, stats.bans());
         assertEquals(2, stats.mutes());
+        assertEquals(2, stats.warns());
         assertEquals(1, players.stats(alice).reportsSent());
     }
 

@@ -3,12 +3,19 @@ package dev.aidanbooth.superreport.utils;
 
 public final class GetDuration {
     public static final int PERMANENT = -1;
+    private static final int MAX_SECONDS = 999999999; // about 31 years, stops an int overflowing
 
     // Same unit lengths as the duration menu's buttons, where a month is 31 days
     private static final long[] UNIT_SECONDS = {31536000, 2678400, 604800, 86400, 3600, 60, 1};
     private static final String[] UNIT_NAMES = {"year", "month", "week", "day", "hour", "minute", "second"};
 
     private GetDuration() {
+    }
+
+    // Seconds in this many of a unit from a config, where 0 means permanent
+    public static int of(double amount, int unitSeconds) {
+        if (amount <= 0) return PERMANENT;
+        return (int) Math.max(1, Math.min(MAX_SECONDS, amount * unitSeconds));
     }
 
     // 93784 -> "1 day, 2 hours, 3 minutes", -1 -> "Permanent"

@@ -5,9 +5,7 @@ import dev.aidanbooth.superreport.database.PlayerRepository;
 import dev.aidanbooth.superreport.database.ReportRepository;
 import dev.aidanbooth.superreport.database.model.PlayerData;
 import dev.aidanbooth.superreport.database.model.Punishment;
-import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.database.model.ReportStatus;
-import dev.aidanbooth.superreport.utils.GetDuration;
 import dev.aidanbooth.superreport.utils.PlayerUtils;
 import dev.aidanbooth.superreport.database.model.Report;
 import dev.aidanbooth.superreport.pipeline.Pipeline;
@@ -16,6 +14,7 @@ import dev.aidanbooth.superreport.pipeline.data.ReportDraft;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.PunishmentPipeline;
 import dev.aidanbooth.superreport.pipeline.reportPipeline.SelectReportReasonStep;
 import dev.aidanbooth.superreport.utils.ErrorCodes;
+import dev.aidanbooth.superreport.utils.UsageCount;
 import org.bukkit.Bukkit;
 
 import org.bukkit.entity.Player;
@@ -63,6 +62,7 @@ public class ReportService {
         try {
             Report report = Report.open(draft.getReporter(), draft.getReported(), draft.getReason(), plugin.getServerName());
             reports.add(report);
+            UsageCount.REPORTS.add();
             plugin.getDiscordBot().sendReportEmbed(report);
             if (reporter != null) reporter.sendMessage(plugin.getMessageConfig().get("ReportCommand.ReportSuccessful"));
             notifyStaff(report);
@@ -107,11 +107,9 @@ public class ReportService {
         if (resolver == null) return;
 
         if (punish) {
-            int duration = draft.getDuration();
-            resolver.sendMessage(plugin.getMessageConfig().get("Punishment.Applied")
+            resolver.sendMessage(PunishmentService.fillDuration(plugin.getMessageConfig().get("Punishment.Applied"), draft)
                     .replace("{player}", reported)
-                    .replace("{action}", draft.getPunishmentType() == PunishmentType.BAN ? "banned" : "muted")
-                    .replace("{duration}", duration == GetDuration.PERMANENT ? "permanently" : "for " + GetDuration.format(duration))
+                    .replace("{action}", draft.getPunishmentType().pastTense())
                     .replace("{reason}", draft.getReason()));
         } else {
             resolver.sendMessage(plugin.getMessageConfig().get("Report.Dismissed").replace("{player}", reported));
@@ -132,7 +130,7 @@ public class ReportService {
         String path = result == PunishmentService.PunishResult.BYPASSED ? "Punishment.Bypassed" : "Punishment.Error";
         return plugin.getMessageConfig().get(path)
                 .replace("{player}", PlayerUtils.GetUsername(draft.getReported()))
-                .replace("{action}", draft.getPunishmentType() == PunishmentType.BAN ? "banned" : "muted");
+                .replace("{action}", draft.getPunishmentType().pastTense());
     }
 
     // Tells a staff member how many reports are waiting. The count is read off the main thread

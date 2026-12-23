@@ -64,10 +64,11 @@ public final class PlayerRepository {
                         + "(SELECT COUNT(*) FROM " + Tables.REPORTS + " WHERE `reporter` = ?) AS sent, "
                         + "(SELECT COUNT(*) FROM " + Tables.REPORTS + " WHERE `reported` = ?) AS reported, "
                         + "(SELECT COUNT(*) FROM " + Tables.PUNISHMENTS + " WHERE `player` = ? AND `type` = ?) AS bans, "
-                        + "(SELECT COUNT(*) FROM " + Tables.PUNISHMENTS + " WHERE `player` = ? AND `type` = ?) AS mutes",
-                row -> new PlayerStats(row.getInt("sent"), row.getInt("reported"), row.getInt("bans"), row.getInt("mutes")),
-                id, id, id, PunishmentType.BAN.name(), id, PunishmentType.MUTE.name())
-                .orElse(new PlayerStats(0, 0, 0, 0));
+                        + "(SELECT COUNT(*) FROM " + Tables.PUNISHMENTS + " WHERE `player` = ? AND `type` = ?) AS mutes, "
+                        + "(SELECT COUNT(*) FROM " + Tables.PUNISHMENTS + " WHERE `player` = ? AND `type` = ?) AS warns",
+                row -> new PlayerStats(row.getInt("sent"), row.getInt("reported"), row.getInt("bans"), row.getInt("mutes"), row.getInt("warns")),
+                id, id, id, PunishmentType.BAN.name(), id, PunishmentType.MUTE.name(), id, PunishmentType.WARN.name())
+                .orElse(new PlayerStats(0, 0, 0, 0, 0));
     }
 
     private static PlayerData map(ResultSet row) throws SQLException {

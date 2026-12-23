@@ -1,6 +1,6 @@
 # Super-Report documentation
 
-Everything you can set up and change in Super-Report 2.0.
+Everything you can set up and change in Super-Report 2.2.
 
 ## Getting started
 - [Installation](getting-started.md): installing, requirements and upgrading from 1.x
@@ -8,8 +8,8 @@ Everything you can set up and change in Super-Report 2.0.
 
 ## Configuration
 - [config.yml](configuration/config.md): database, server name and the Discord bot switch
-- [Messages.yml](configuration/messages.md): every chat message, the ban screen and the mute notice
-- [Menus](configuration/menus.md): the report menu and the ban and mute reason menus
+- [Messages.yml](configuration/messages.md): every chat message, the ban screen, the mute notice and the warn message
+- [Menus](configuration/menus.md): the report menu, the ban, mute and warn reason menus, and automatic punishments
 
 ## Features
 - [Discord bot](discord.md): setting up the bot and customising its embeds

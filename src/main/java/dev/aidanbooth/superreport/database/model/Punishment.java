@@ -18,9 +18,11 @@ public final class Punishment {
     private final String liftReason;
     private final UUID reportId;
     private final String server;
+    // What a warn is worth. On a ban or mute, the threshold that gave it automatically, or 0 if staff did
+    private final int points;
 
     public Punishment(UUID id, PunishmentType type, UUID player, String reason, UUID issuedBy, long issuedAt,
-                      Long expiresAt, UUID liftedBy, Long liftedAt, String liftReason, UUID reportId, String server) {
+                      Long expiresAt, UUID liftedBy, Long liftedAt, String liftReason, UUID reportId, String server, int points) {
         this.id = id;
         this.type = type;
         this.player = player;
@@ -33,18 +35,25 @@ public final class Punishment {
         this.liftReason = liftReason;
         this.reportId = reportId;
         this.server = server;
+        this.points = points;
     }
 
     // A new punishment starting now. reportId is null when it didn't come from a report
     public static Punishment issue(PunishmentType type, UUID player, String reason, UUID issuedBy,
                                    Long expiresAt, UUID reportId, String server) {
         return new Punishment(UUID.randomUUID(), type, player, reason, issuedBy, System.currentTimeMillis(),
-                expiresAt, null, null, null, reportId, server);
+                expiresAt, null, null, null, reportId, server, 0);
     }
+    public static Punishment issue(PunishmentType type, UUID player, String reason, UUID issuedBy,
+                                   Long expiresAt, UUID reportId, String server, int points) {
+        return new Punishment(UUID.randomUUID(), type, player, reason, issuedBy, System.currentTimeMillis(),
+                expiresAt, null, null, null, reportId, server, points);
+    }
+
 
     // The same punishment, lifted
     public Punishment lifted(UUID by, long at, String reason) {
-        return new Punishment(id, type, player, this.reason, issuedBy, issuedAt, expiresAt, by, at, reason, reportId, server);
+        return new Punishment(id, type, player, this.reason, issuedBy, issuedAt, expiresAt, by, at, reason, reportId, server, points);
     }
 
     public UUID id() { return id; }
@@ -59,6 +68,7 @@ public final class Punishment {
     public String liftReason() { return liftReason; }
     public UUID reportId() { return reportId; }
     public String server() { return server; }
+    public int points() { return points; }
 
     public boolean isPermanent() {
         return expiresAt == null;

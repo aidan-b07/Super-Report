@@ -26,10 +26,11 @@ Create the database (`superreport` here) before starting the servers. The tables
 |---|---|
 | Bans | Apply on every server. A player online elsewhere when they're banned is kicked within about 10 seconds |
 | Mutes | Apply on every server straight away |
+| Warns | Points count on every server. A player online elsewhere when they're warned is told within about 10 seconds |
 | Reporting | Players online on any server can be reported, by name |
 | `/reports` | Shows open reports from every server |
 | Join notification | Counts open reports from every server |
-| `/unban`, `/unmute` | Work for any player seen on any server |
+| `/unban`, `/unmute`, `/unwarn` | Work for any player seen on any server |
 | Player names | Show correctly in menus and Discord, even for players who've never joined this server |
 | New report alerts | Only reach staff on the server where the report was made |
 
@@ -39,4 +40,4 @@ Every server needs its own `ServerName`. It's saved with each report and punishm
 On startup each server marks its own players as offline, in case it didn't shut down cleanly. Using the same name on two servers would mark players on the other one as offline too.
 
 ## Discord on a network
-Each server posts only its own reports, bans and mutes. Turn the bot on for every server. They can share the same token and channels.
+Each server posts only its own reports, bans, mutes and warns. Turn the bot on for every server. They can share the same token and channels.

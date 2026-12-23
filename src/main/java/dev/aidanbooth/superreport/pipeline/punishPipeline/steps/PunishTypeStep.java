@@ -28,13 +28,12 @@ public class PunishTypeStep implements PipelineStep<PunishmentDraft> {
         }
         if (event.getSlot() == PunishmentTypeInventory.BAN) return choose(data, PunishmentType.BAN);
         if (event.getSlot() == PunishmentTypeInventory.MUTE) return choose(data, PunishmentType.MUTE);
+        if (event.getSlot() == PunishmentTypeInventory.WARN) return choose(data, PunishmentType.WARN);
         return PipelineStepResult.STAY;
     }
 
     private static PipelineStepResult choose(PunishmentDraft data, PunishmentType type) {
-        // Ban and mute reasons are different lists, so a reason picked for the other type no longer applies
-        if (data.getPunishmentType() != type) data.setReason(null);
-        data.setPunishmentType(type);
+        data.choosePunishment(type);
         return PipelineStepResult.NEXT;
     }
 }

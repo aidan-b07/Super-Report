@@ -43,7 +43,7 @@ One row per player who has joined any server sharing the database.
 | Column | Type | What it holds |
 |---|---|---|
 | `id` | `VARCHAR(36)` | The punishment's ID. Primary key |
-| `type` | `VARCHAR(16)` | `BAN` or `MUTE` |
+| `type` | `VARCHAR(16)` | `BAN`, `MUTE` or `WARN` |
 | `player` | `VARCHAR(36)` | Who was punished |
 | `reason` | `VARCHAR(255)` | The reason |
 | `issued_by` | `VARCHAR(36)` | Who issued it |
@@ -54,7 +54,8 @@ One row per player who has joined any server sharing the database.
 | `lift_reason` | `VARCHAR(255)` | Why it was lifted, if a reason was given |
 | `report_id` | `VARCHAR(36)` | The report it came from. Empty for `/punish` |
 | `server` | `VARCHAR(64)` | The `ServerName` it was issued on |
-| `notified` | `BOOLEAN` | Whether the other servers have acted on it yet |
+| `notified` | `BOOLEAN` | For bans, whether the other servers have acted on it yet. For warns, whether the player has seen it |
+| `points` | `INT` | How many points a warn is worth. For an automatic ban or mute, the threshold that triggered it. `0` for ones given by staff |
 
 A punishment is **active** while `lifted_at` is empty and `expires_at` is either empty or in the future.
 

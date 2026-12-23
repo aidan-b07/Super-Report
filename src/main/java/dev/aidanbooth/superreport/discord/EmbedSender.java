@@ -45,7 +45,7 @@ public class EmbedSender {
 
     public void sendPunishment(JDA api, Punishment punishment, Sent sent) {
         Map<String, String> placeholders = punishmentPlaceholders(punishment, data.getServerName(), ips);
-        placeholders.put("status", data.status(punishment.type() == PunishmentType.BAN ? BotData.Status.BANNED : BotData.Status.MUTED));
+        placeholders.put("status", data.status(BotData.Status.of(punishment.type())));
         send(api, data.getPunishment(punishment.type()), placeholders, sent);
     }
 
@@ -63,7 +63,7 @@ public class EmbedSender {
     // Greys out a lifted or expired punishment's embed. The live countdown is replaced so it doesn't look like it still applies
     public void editPunishment(JDA api, long channelId, long messageId, Punishment punishment, Runnable done) {
         Map<String, String> placeholders = punishmentPlaceholders(punishment, data.getServerName(), ips);
-        String prefix = punishment.type() == PunishmentType.BAN ? "ban" : "mute";
+        String prefix = punishment.type().key();
         BotData.Status status;
         if (punishment.isLifted()) {
             status = BotData.Status.LIFTED;
@@ -90,15 +90,15 @@ public class EmbedSender {
     }
 
     static Map<String, String> punishmentPlaceholders(Punishment punishment, String server, Function<UUID, String> ips) {
-        // The config uses banned/ban for bans and muted/mute for mutes
-        boolean ban = punishment.type() == PunishmentType.BAN;
-        String target = ban ? "banned" : "muted";
-        String prefix = ban ? "ban" : "mute";
+        // The config uses banned/ban for bans, muted/mute for mutes and warned/warn for warns
+        String target = punishment.type().pastTense();
+        String prefix = punishment.type().key();
 
         Map<String, String> placeholders = new HashMap<>();
         addPlayer(placeholders, target, punishment.player(), ips);
         addPlayer(placeholders, "punisher", punishment.issuedBy(), ips);
         placeholders.put(prefix + ".reason", punishment.reason());
+        if (punishment.type() == PunishmentType.WARN) placeholders.put("warn.points", String.valueOf(punishment.points()));
         placeholders.put(prefix + ".duration", punishment.isPermanent()
                 ? "Permanent"
                 : GetDuration.format((punishment.expiresAt() - punishment.issuedAt()) / 1000));
@@ -113,7 +113,12 @@ public class EmbedSender {
     // "Banned for 3 days" or "Muted permanently"
     private static String outcome(Punishment punishment) {
         if (punishment == null) return "";
-        String action = punishment.type() == PunishmentType.BAN ? "Banned" : "Muted";
+
+        String past = punishment.type().pastTense();
+        String action = Character.toUpperCase(past.charAt(0)) + past.substring(1);
+
+        if (punishment.type() == PunishmentType.WARN) return action;
+
         return punishment.isPermanent()
                 ? action + " permanently"
                 : action + " for " + GetDuration.format((punishment.expiresAt() - punishment.issuedAt()) / 1000);

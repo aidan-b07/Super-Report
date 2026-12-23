@@ -14,6 +14,15 @@ class GetDurationTest {
     }
 
     @Test
+    void secondsFromConfigAmounts() {
+        assertEquals(GetDuration.PERMANENT, GetDuration.of(0, 3600));
+        assertEquals(5400, GetDuration.of(1.5, 3600));
+        assertEquals(2592000, GetDuration.of(30, 86400));
+        // Too big for an int, so it stops at the most allowed
+        assertEquals(999999999, GetDuration.of(99999, 86400));
+    }
+
+    @Test
     void singularAndPlural() {
         assertEquals("1 second", GetDuration.format(1));
         assertEquals("2 minutes", GetDuration.format(120));

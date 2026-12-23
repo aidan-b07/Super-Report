@@ -19,7 +19,8 @@ final class Migrations {
     }
 
     private static final List<Migration> MIGRATIONS = Arrays.asList(
-            Migrations::createTables
+            Migrations::createTables,
+            Migrations::addPoints
     );
 
     private Migrations() {
@@ -102,5 +103,15 @@ final class Migrations {
                 + "`channel_id` BIGINT NOT NULL,"
                 + "`message_id` BIGINT NOT NULL,"
                 + "PRIMARY KEY (`kind`, `ref_id`))");
+    }
+
+    // Version 2: warn points
+    private static void addPoints(Database database) throws SQLException {
+        try {
+            database.execute("ALTER TABLE " + PUNISHMENTS + " ADD COLUMN `points` INT NOT NULL DEFAULT 0");
+        } catch (SQLException e) {
+            // Already added by a run that was cut off. SQLite and MySQL word this the same
+            if (!String.valueOf(e.getMessage()).toLowerCase().contains("duplicate column name")) throw e;
+        }
     }
 }

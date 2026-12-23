@@ -13,7 +13,7 @@
    | `config.yml` | Database, server name and the Discord bot. See [config.yml](configuration/config.md) |
    | `Messages.yml` | Every message. See [Messages.yml](configuration/messages.md) |
    | `ReportMenu.yml` | The `/report` menu. See [Menus](configuration/menus.md) |
-   | `Ban-Reasons.yml`, `Mute-Reasons.yml` | The ban and mute reason menus. See [Menus](configuration/menus.md) |
+   | `Ban-Reasons.yml`, `Mute-Reasons.yml`, `Warn-Reasons.yml` | The ban, mute and warn reason menus. See [Menus](configuration/menus.md) |
    | `database.db` | Your data, when using the built-in SQLite database |
 
 3. Change what you want, then run `/superreport reload` (or restart). Database changes need a restart.
@@ -22,6 +22,8 @@ That's all a single server needs. To share data between servers, see [Networks](
 
 ## Missing settings are added back
 When the plugin starts, any setting it needs that's missing from `Messages.yml`, or the size, title and border of a menu, is added back with its default. Values you've changed are never touched. So after an update, new messages appear in your files on their own.
+
+`config.yml` gets the `WarnMessage` section added if it's from before 2.2. Nothing else in it changes, including your comments. Set its `ChannelID` to post warns to [Discord](discord.md).
 
 Reasons are the exception. If you delete a reason from a menu, it stays deleted.
 

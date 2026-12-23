@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 
+// Only used on networks: acts on bans and warns given on the other servers
 public class BanRunnable {
     private final Main plugin = Main.getPlugin(Main.class);
 
@@ -16,6 +17,7 @@ public class BanRunnable {
 
     public BanRunnable() {
         plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin, this::checkNewBans, INTERVAL_TICKS, INTERVAL_TICKS);
+        plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin, this::checkNewWarns, INTERVAL_TICKS, INTERVAL_TICKS);
     }
 
     private void checkNewBans() {
@@ -43,6 +45,17 @@ public class BanRunnable {
                     e.printStackTrace();
                 }
             }, INTERVAL_TICKS);
+        }
+    }
+
+    // Unlike bans, a warn stays unmarked until its player has seen it, so no other server needs to act on it after that
+    private void checkNewWarns() {
+        try {
+            List<Punishment> newWarns = plugin.getPunishments().findUnnotified(PunishmentType.WARN);
+            if (newWarns.isEmpty()) return;
+            plugin.getServer().getScheduler().runTask(plugin, () -> newWarns.forEach(plugin.getPunishmentService()::sendWarnMessage));
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
     }
 }

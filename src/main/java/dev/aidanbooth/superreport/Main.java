@@ -4,11 +4,10 @@ import dev.aidanbooth.superreport.commands.PunishCommand;
 import dev.aidanbooth.superreport.commands.SuperReportCommand;
 import dev.aidanbooth.superreport.commands.redeem.UnbanCommand;
 import dev.aidanbooth.superreport.commands.redeem.UnmuteCommand;
+import dev.aidanbooth.superreport.commands.redeem.UnwarnCommand;
 import dev.aidanbooth.superreport.commands.reports.ReportsCommand;
-import dev.aidanbooth.superreport.configs.BanReasonsConfig;
-import dev.aidanbooth.superreport.configs.MessagesConfig;
-import dev.aidanbooth.superreport.configs.MuteReasonsConfig;
-import dev.aidanbooth.superreport.configs.ReportMenuConfig;
+import dev.aidanbooth.superreport.configs.*;
+import dev.aidanbooth.superreport.database.model.PunishmentType;
 import dev.aidanbooth.superreport.discord.DiscordBot;
 import dev.aidanbooth.superreport.pipeline.PipelineManager;
 import dev.aidanbooth.superreport.punishmenthandler.*;
@@ -19,12 +18,16 @@ import dev.aidanbooth.superreport.database.PlayerRepository;
 import dev.aidanbooth.superreport.database.PunishmentRepository;
 import dev.aidanbooth.superreport.database.ReportRepository;
 import dev.aidanbooth.superreport.utils.ErrorCodes;
+import dev.aidanbooth.superreport.utils.UsageCount;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
+import org.bstats.charts.SingleLineChart;
 import org.bukkit.ChatColor;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.SQLException;
 import java.util.logging.Level;
 
@@ -33,6 +36,7 @@ public class Main extends JavaPlugin {
     private MessagesConfig mc;
     private MuteReasonsConfig mrc;
     private ReportMenuConfig rmc;
+    private WarnReasonsConfig warnReasonsConfig;
     private BanRunnable br;
 
     private Database database;
@@ -64,7 +68,7 @@ public class Main extends JavaPlugin {
         registerListeners();
         registerCommands();
 
-        // Other servers sharing the database can ban players here too
+        // Other servers sharing the database can ban or warn players here too
         if(getConfig().getBoolean("MySQL.MySqlEnabled")) br = new BanRunnable();
         db = new DiscordBot();
         if (getConfig().getBoolean("CheckForUpdates", true)) {
@@ -77,6 +81,10 @@ public class Main extends JavaPlugin {
                 () -> getConfig().getBoolean("MySQL.MySqlEnabled") ? "MySQL" : "SQLite"));
         metrics.addCustomChart(new SimplePie("discord_bot",
                 () -> getConfig().getBoolean("DiscordBot.Enabled") ? "Enabled" : "Disabled"));
+        // Only what happened on this server, so a shared database isn't counted twice
+        for (UsageCount count : UsageCount.values()) {
+            metrics.addCustomChart(new SingleLineChart(count.chartId(), count::take));
+        }
 
         getServer().getConsoleSender().sendMessage(ChatColor.translateAlternateColorCodes('&', "&9&lSuper-Report &amade by &9&lSuperbility &ahas been loaded successfully!"));
     }
@@ -115,9 +123,14 @@ public class Main extends JavaPlugin {
 
     public MessagesConfig getMessageConfig() { return mc; }
     public ReportMenuConfig getReportMenuConfig() { return rmc; }
-    public BanReasonsConfig getBanReasonConfig() { return brc; }
-    public MuteReasonsConfig getMuteReasonConfig() { return mrc; }
-
+    public WarnReasonsConfig getWarnReasonsConfig() { return warnReasonsConfig; }
+    public ReasonsConfig getReasonConfig(PunishmentType type) {
+        switch (type) {
+            case BAN: return brc;
+            case MUTE: return mrc;
+            default: return warnReasonsConfig;
+        }
+    }
 
     // Methods
     private void sendStartupMessage() {
@@ -132,11 +145,25 @@ public class Main extends JavaPlugin {
     }
     private void setupConfigs() {
         saveDefaultConfig();
+        addWarnMessage();
 
         brc = new BanReasonsConfig();
         mc = new MessagesConfig();
         mrc = new MuteReasonsConfig();
         rmc = new ReportMenuConfig();
+        warnReasonsConfig = new WarnReasonsConfig();
+    }
+
+    // config.yml is only written once, so servers from before 2.2 don't have the warn embed
+    private void addWarnMessage() {
+        try (InputStream defaults = getResource("config.yml")) {
+            File file = new File(getDataFolder(), "config.yml");
+            if (!ConfigUpdater.addSection(file, defaults, "DiscordBot", "WarnMessage", "MuteMessage")) return;
+            reloadConfig();
+            getLogger().info("Added DiscordBot.WarnMessage to config.yml. Set its ChannelID to post warns to Discord");
+        } catch (IOException e) {
+            getLogger().log(Level.WARNING, "Couldn't add DiscordBot.WarnMessage to config.yml", e);
+        }
     }
 
     public enum ReloadResult { RELOADED, RESTART_FOR_DATABASE, FAILED }
@@ -200,6 +227,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new BanOnJoin(), this);
         getServer().getPluginManager().registerEvents(new MuteOnTalk(), this);
         getServer().getPluginManager().registerEvents(new ReportsOnJoin(), this);
+        getServer().getPluginManager().registerEvents(new WarnsOnJoin(), this);
         getServer().getPluginManager().registerEvents(pipelineManager, this);
     }
     private void registerCommands() {
@@ -207,7 +235,10 @@ public class Main extends JavaPlugin {
         getCommand("reports").setExecutor(new ReportsCommand());
         getCommand("unban").setExecutor(new UnbanCommand());
         getCommand("unmute").setExecutor(new UnmuteCommand());
+        getCommand("unwarn").setExecutor(new UnwarnCommand());
         getCommand("punish").setExecutor(new PunishCommand());
+        // Its own command rather than an alias, so staff can be allowed to warn but not ban or mute
+        getCommand("warn").setExecutor(new PunishCommand());
         SuperReportCommand superReport = new SuperReportCommand(this);
         getCommand("superreport").setExecutor(superReport);
         getCommand("superreport").setTabCompleter(superReport);

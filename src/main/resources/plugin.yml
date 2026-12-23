@@ -2,7 +2,7 @@ name: SuperReport
 author: Superbility
 version: ${project.version}
 main: dev.aidanbooth.superreport.Main
-description: Player reports, bans and mutes through menus, with a Discord log for staff
+description: Player reports, bans, mutes and warns through menus, with a Discord log for staff
 # Tells 1.13+ servers the plugin uses the modern material names (XMaterial handles older versions), so they skip legacy mode. Older servers ignore it
 api-version: '1.13'
 commands:
@@ -21,6 +21,10 @@ commands:
     description: Lift a player's mute
     usage: /<command> <player>
     permission: superreport.unmute
+  unwarn:
+    description: Remove a player's warns
+    usage: /<command> <player>
+    permission: superreport.unwarn
   superreport:
     description: Show the Super-Report commands you can use
     usage: /<command> [help|reload]
@@ -28,7 +32,7 @@ commands:
       - sr
     permission: superreport.help
   punish:
-    description: Ban or mute a player through the punish menus
+    description: Ban, mute or warn a player through the punish menus
     usage: /<command> <player>
     aliases:
       - ban
@@ -36,6 +40,10 @@ commands:
       - tempban
       - tempmute
     permission: superreport.punish
+  warn:
+    description: Warn a player through the warn menu
+    usage: /<command> <player>
+    permission: superreport.warn
 permissions:
   superreport.help:
     description: Allows use of '/superreport', which lists the commands the player can use. Typically used by everyone
@@ -55,8 +63,14 @@ permissions:
   superreport.unmute:
     description: Allows use of the '/unmute' command. Typically used by admins
     default: op
+  superreport.unwarn:
+    description: Allows use of the '/unwarn' command. Typically used by admins
+    default: op
   superreport.punish:
     description: Allows use of the '/punish' command. Typically used by admins
+    default: op
+  superreport.warn:
+    description: Allows use of the '/warn' command. Typically used by mods / admins
     default: op
   superreport.notifications:
     description: Tells the player when a report is submitted, and how many are open when they join. Typically used by mods / admins
@@ -66,6 +80,9 @@ permissions:
     default: false
   superreport.banbypass:
     description: Prevents users with this permission from being banned. Typically used by staff
+    default: false
+  superreport.warnbypass:
+    description: Prevents users with this permission from being warned. Typically used by staff
     default: false
   superreport.updates:
     description: Tells the player when a new version of Super-Report is out. Typically used by admins
