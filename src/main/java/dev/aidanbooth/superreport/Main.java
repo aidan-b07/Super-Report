@@ -26,6 +26,8 @@ import org.bukkit.ChatColor;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.SQLException;
 import java.util.logging.Level;
 
@@ -143,12 +145,25 @@ public class Main extends JavaPlugin {
     }
     private void setupConfigs() {
         saveDefaultConfig();
+        addWarnMessage();
 
         brc = new BanReasonsConfig();
         mc = new MessagesConfig();
         mrc = new MuteReasonsConfig();
         rmc = new ReportMenuConfig();
         warnReasonsConfig = new WarnReasonsConfig();
+    }
+
+    // config.yml is only written once, so servers from before 2.2 don't have the warn embed
+    private void addWarnMessage() {
+        try (InputStream defaults = getResource("config.yml")) {
+            File file = new File(getDataFolder(), "config.yml");
+            if (!ConfigUpdater.addSection(file, defaults, "DiscordBot", "WarnMessage", "MuteMessage")) return;
+            reloadConfig();
+            getLogger().info("Added DiscordBot.WarnMessage to config.yml. Set its ChannelID to post warns to Discord");
+        } catch (IOException e) {
+            getLogger().log(Level.WARNING, "Couldn't add DiscordBot.WarnMessage to config.yml", e);
+        }
     }
 
     public enum ReloadResult { RELOADED, RESTART_FOR_DATABASE, FAILED }

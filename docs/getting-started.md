@@ -23,6 +23,8 @@ That's all a single server needs. To share data between servers, see [Networks](
 ## Missing settings are added back
 When the plugin starts, any setting it needs that's missing from `Messages.yml`, or the size, title and border of a menu, is added back with its default. Values you've changed are never touched. So after an update, new messages appear in your files on their own.
 
+`config.yml` gets the `WarnMessage` section added if it's from before 2.2. Nothing else in it changes, including your comments. Set its `ChannelID` to post warns to [Discord](discord.md).
+
 Reasons are the exception. If you delete a reason from a menu, it stays deleted.
 
 ## Upgrading from 1.x
