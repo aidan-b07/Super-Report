@@ -300,11 +300,16 @@ class RepositoryTest {
         punishments.add(Punishment.issue(PunishmentType.MUTE, bob, "Spamming", staff, null, null, "lobby"));
         punishments.add(Punishment.issue(PunishmentType.MUTE, bob, "Spamming", staff, null, null, "lobby"));
 
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Spamming", staff, null, null, "lobby", 1));
+        // Like bans and mutes, ones that ran out still count
+        punishments.add(Punishment.issue(PunishmentType.WARN, bob, "Old", staff, System.currentTimeMillis() - 1000, null, "lobby", 3));
+
         PlayerStats stats = players.stats(bob);
         assertEquals(2, stats.timesReported());
         assertEquals(0, stats.reportsSent());
         assertEquals(1, stats.bans());
         assertEquals(2, stats.mutes());
+        assertEquals(2, stats.warns());
         assertEquals(1, players.stats(alice).reportsSent());
     }
 

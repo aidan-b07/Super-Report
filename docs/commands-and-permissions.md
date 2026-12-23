@@ -23,7 +23,7 @@
 - Staff with `superreport.notifications` are told about each new report.
 
 ### Reviewing reports
-Click a report in `/reports` to see both players' history (times reported, reports sent, bans, mutes, online status), then:
+Click a report in `/reports` to see both players' history (times reported, reports sent, bans, mutes, warns, active warn points, online status), then:
 - **Punish** to ban, mute or warn the player. The report is closed once the punishment is applied.
 - **Warn** to go straight to the warn reasons. The report is closed once the warn is given.
 - **Dismiss** to close the report without punishing anyone.

@@ -79,6 +79,7 @@ public class ControlPanelInventory {
                 lore.add("&7Times reported: &f" + stats.timesReported());
                 lore.add("&7Reports sent: &f" + stats.reportsSent());
                 lore.add("&7Bans: &f" + stats.bans() + "  &7Mutes: &f" + stats.mutes());
+                lore.add("&7Warns: &f" + stats.warns() + "  &7Active points: &f" + plugin.getPunishments().activePoints(uuid));
             } else {
                 lore.add("&8No history yet, they haven't");
                 lore.add("&8joined this server before.");
