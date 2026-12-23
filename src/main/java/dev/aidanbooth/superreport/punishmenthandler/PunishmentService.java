@@ -19,6 +19,7 @@ import dev.aidanbooth.superreport.pipeline.unwarnPipeline.WarnListStep;
 import dev.aidanbooth.superreport.utils.ErrorCodes;
 import dev.aidanbooth.superreport.utils.GetDuration;
 import dev.aidanbooth.superreport.utils.PlayerUtils;
+import dev.aidanbooth.superreport.utils.UsageCount;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
@@ -138,6 +139,7 @@ public class PunishmentService {
             e.printStackTrace();
             return PunishResult.ERROR;
         }
+        UsageCount.of(punishment.type()).add();
         plugin.getDiscordBot().sendPunishmentEmbed(punishment);
         if (punishment.type() == PunishmentType.BAN) executeKick(punishment);
         if (punishment.type() == PunishmentType.WARN) sendWarnMessage(punishment);
@@ -310,6 +312,7 @@ public class PunishmentService {
         // Read before a ban kicks them
         String name = PlayerUtils.GetUsername(warn.player());
         PunishResult result = punishPlayer(punishment);
+        if (result == PunishResult.APPLIED) UsageCount.AUTOMATIC_PUNISHMENTS.add();
 
         String path = result == PunishResult.APPLIED ? "WarnThreshold.Applied" : "WarnThreshold.Error";
         String text = message(path, name, threshold.type(), null)

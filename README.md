@@ -121,7 +121,7 @@ Colour codes use `&`. If a setting the plugin needs is missing from one of these
 
 Every option is explained in the docs: [config.yml](docs/configuration/config.md), [Messages.yml](docs/configuration/messages.md) and [the menus](docs/configuration/menus.md).
 
-Super-Report sends anonymous usage statistics to [bStats](https://bstats.org/plugin/bukkit/Super-Report/35450). To turn this off, set `enabled: false` in `plugins/bStats/config.yml`. That switch applies to every plugin on the server that uses bStats.
+Super-Report sends anonymous usage statistics to [bStats](https://bstats.org/plugin/bukkit/Super-Report/35450). This includes how many reports are sent and how many bans, mutes and warns are given, but never who was involved or why. To turn this off, set `enabled: false` in `plugins/bStats/config.yml`. That switch applies to every plugin on the server that uses bStats.
 
 ### MySQL
 

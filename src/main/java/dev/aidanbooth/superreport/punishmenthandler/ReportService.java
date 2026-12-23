@@ -14,6 +14,7 @@ import dev.aidanbooth.superreport.pipeline.data.ReportDraft;
 import dev.aidanbooth.superreport.pipeline.punishPipeline.PunishmentPipeline;
 import dev.aidanbooth.superreport.pipeline.reportPipeline.SelectReportReasonStep;
 import dev.aidanbooth.superreport.utils.ErrorCodes;
+import dev.aidanbooth.superreport.utils.UsageCount;
 import org.bukkit.Bukkit;
 
 import org.bukkit.entity.Player;
@@ -61,6 +62,7 @@ public class ReportService {
         try {
             Report report = Report.open(draft.getReporter(), draft.getReported(), draft.getReason(), plugin.getServerName());
             reports.add(report);
+            UsageCount.REPORTS.add();
             plugin.getDiscordBot().sendReportEmbed(report);
             if (reporter != null) reporter.sendMessage(plugin.getMessageConfig().get("ReportCommand.ReportSuccessful"));
             notifyStaff(report);
